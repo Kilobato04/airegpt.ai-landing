@@ -85,9 +85,10 @@ async function aire(url, ahora) {
   const hora = actuales.length ? epoca(actuales[0].reading_time_UTC6) : null;
   let r = null;
   if (hora && ahora - hora < ESPERA_MIN * 60) {
+    // La primera consulta de cada hora tarda unos 7 segundos en el mapa; después queda guardada.
     // Si la hora anterior no se puede leer, no se muestra un número que podría ser falso.
     try {
-      const p = await pedir(`${PREVIA_URL}?h=${hora}`, 4000);
+      const p = await pedir(`${PREVIA_URL}?h=${hora}`, 9000);
       const nombre = Object.fromEntries(oficiales.map(s => [s.station_id, s.station_name]));
       r = resumen(Object.entries(p.estaciones).filter(([id, e]) => e.nivel && e.max && nombre[id]).map(([id, e]) => {
         const v = e.valores.find(x => x.k === e.max).v; // el CO viene en ppb
@@ -118,7 +119,9 @@ exports.handler = async function (event) {
   if (!url) return responde(500, { error: 'AIR_QUALITY_API_URL not configured' });
   if (event.httpMethod !== 'GET') return responde(405, { error: 'Method Not Allowed' });
   try {
-    return responde(200, await banner(url, Math.floor(Date.now() / 1000)), 'public, max-age=0, s-maxage=60, stale-while-revalidate=120');
+    const d = await banner(url, Math.floor(Date.now() / 1000));
+    // Sin índice no se guarda copia: la página vuelve a preguntar en 15 segundos.
+    return responde(200, d, d.categoria ? 'public, max-age=0, s-maxage=60, stale-while-revalidate=120' : 'no-store');
   } catch (e) {
     console.error(e.message);
     return responde(502, { error: 'Failed to fetch air quality data' });
