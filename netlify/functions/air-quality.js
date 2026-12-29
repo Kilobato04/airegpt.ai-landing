@@ -1,5 +1,8 @@
-// GET /api/air-quality: el dato del banner. Es el IAS más alto de la red oficial del Valle de México en la última hora completa.
-// Responde { hora, estacion, ias, categoria, color, contaminante, estaciones } y, si la API lo trae, { contingencia }.
+// GET /api/air-quality: los datos en vivo de la página (banner, contadores y avisos).
+//   hora, estacion, ias, categoria, color, contaminante: el IAS más alto de la red oficial en la última hora completa.
+//   avisos: las cinco estaciones con el IAS más alto. enLinea: { oficial, smability }.
+//   lluvia: { estacion, mm }, solo mientras llueve. contingencia: { fase, estacion }, solo si la API la trae.
+// Lo que no se pueda leer no viene, y la página no lo muestra.
 //
 // El IAS se calcula aquí, y no se toma `ias_numeric_value`, porque la API de aire todavía evalúa el PM10 con límites de PM2.5.
 // Tabla y redondeo son los de map.smability.io (netlify/lib/visor/ias.js, repo airegptlivemap). Si cambia una, cambia la otra.
@@ -7,6 +10,8 @@
 // AIR_QUALITY_API_URL se define en Netlify (Site settings → Environment). Ver netlify.toml.
 
 const PREVIA_URL = 'https://map.smability.io/api/previa'; // red oficial en la hora anterior, ya con su IAS
+const RED_URL = 'https://map.smability.io/api/red'; // equipos Smability que están reportando
+const LLUVIA_URL = 'https://airegpt-storm-data.s3.us-east-1.amazonaws.com/latest_sacmex.json'; // la misma lectura que usa map.airegpt.ai
 
 // NOM-172-SEMARNAT-2023, límites desde enero de 2026: tope de Buena, Aceptable, Mala y Muy mala, en las unidades de la API.
 // `paso` es el último decimal que pide la norma. El CO llega en ppm, aunque la API lo rotula ppb.
@@ -46,20 +51,33 @@ function resumen(lista, hora) {
   const m = peor(lista);
   if (!m) return null;
   const [categoria, color] = CATEGORIAS[m.nivel];
-  return { hora, estacion: m.nombre, ias: m.ias, categoria, color, contaminante: LIMITES[m.k].nombre, estaciones: lista.length };
+  const avisos = [...lista].sort((a, b) => orden(b) - orden(a)).slice(0, 5).map(x => ({ estacion: x.nombre, ias: x.ias, categoria: CATEGORIAS[x.nivel][0] }));
+  return { hora, estacion: m.nombre, ias: m.ias, categoria, color, contaminante: LIMITES[m.k].nombre, avisos };
 }
 
 // Epoch en segundos de una hora 'AAAA-MM-DD HH:MM' de la Ciudad de México.
 const epoca = t => Date.parse(`${t.replace(' ', 'T')}:00-06:00`) / 1000;
 
-async function pedir(url) {
-  const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) });
+async function pedir(url, ms = 8000) {
+  const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error(`Respondió ${r.status}`);
   return r.json();
 }
 
-async function banner(url, ahora) {
-  const data = await pedir(url);
+// Pluviómetro con más lluvia acumulada en el día, entre los que registran lluvia ahora; undefined si no llueve.
+// En este archivo `acumulado_actual` es el pico de los últimos 15 minutos y `acumulado_desde`, el acumulado del día. Solo se
+// escribe cuando cambia algún valor: si dice que llueve y tiene más de 30 minutos, dejó de actualizarse y no se usa.
+// Los nodos VIRT son un modelo y el CHAAK no trae acumulado, así que no cuentan.
+function lluviaDe(d, ahora) {
+  if (!d?.success || !(ahora - Date.parse(d.timestamp) / 1000 < 1800)) return undefined;
+  const m = (d.data || []).filter(s => !/VIRT|CHAAK/i.test(s.id) && Number(s.acumulado_actual) >= 0.1)
+    .map(s => ({ estacion: String(s.nombre).replace(/^\d+\s*-\s*/, ''), mm: Math.max(Number(s.acumulado_actual), Number(s.acumulado_desde) || 0) }))
+    .reduce((a, b) => (!a || b.mm > a.mm ? b : a), null);
+  return m ? { ...m, mm: Math.round(m.mm * 10) / 10 } : undefined;
+}
+
+async function aire(url, ahora) {
+  const data = await pedir(url, 5000);
   const oficiales = (data.stations || []).filter(s => s.device_type === 'reference');
   // `contingency` sale de los sensores; no quiere decir que la CAMe ya la haya declarado (el bot también lo coteja con la CAMe).
   const c = oficiales.find(s => s.contingency?.phase), contingencia = c && { fase: String(c.contingency.phase), estacion: c.station_name };
@@ -69,7 +87,7 @@ async function banner(url, ahora) {
   if (hora && ahora - hora < ESPERA_MIN * 60) {
     // Si la hora anterior no se puede leer, no se muestra un número que podría ser falso.
     try {
-      const p = await pedir(`${PREVIA_URL}?h=${hora}`);
+      const p = await pedir(`${PREVIA_URL}?h=${hora}`, 4000);
       const nombre = Object.fromEntries(oficiales.map(s => [s.station_id, s.station_name]));
       r = resumen(Object.entries(p.estaciones).filter(([id, e]) => e.nivel && e.max && nombre[id]).map(([id, e]) => {
         const v = e.valores.find(x => x.k === e.max).v; // el CO viene en ppb
@@ -79,7 +97,16 @@ async function banner(url, ahora) {
   } else if (hora) {
     r = resumen(actuales.map(s => { const x = iasEstacion(s); return x && { ...x, nombre: s.station_name }; }).filter(Boolean), hora);
   }
-  return { ...r, ...(contingencia && { contingencia }) };
+  return { ...r, enLinea: { oficial: actuales.length }, ...(contingencia && { contingencia }) };
+}
+
+async function banner(url, ahora) {
+  const [a, red, ll] = await Promise.allSettled([aire(url, ahora), pedir(RED_URL), pedir(LLUVIA_URL, 5000)]);
+  for (const x of [a, red, ll]) if (x.status === 'rejected') console.error(x.reason?.message);
+  if (a.status === 'rejected' && ll.status === 'rejected') throw new Error('Sin datos');
+  const lluvia = lluviaDe(ll.value, ahora), propios = red.value?.smability;
+  const enLinea = a.value && { ...a.value.enLinea, ...(propios && { smability: propios.filter(p => p.enLinea).length }) };
+  return { ...a.value, ...(enLinea && { enLinea }), ...(lluvia && { lluvia }) };
 }
 
 const responde = (statusCode, cuerpo, cache = 'no-store') => ({
@@ -97,4 +124,4 @@ exports.handler = async function (event) {
     return responde(502, { error: 'Failed to fetch air quality data' });
   }
 };
-Object.assign(exports, { iasDe, iasEstacion, banner });
+Object.assign(exports, { iasDe, iasEstacion, banner, lluviaDe });
