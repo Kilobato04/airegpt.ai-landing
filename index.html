@@ -39,7 +39,6 @@
   <meta property="og:url"          content="https://airegpt.ai" />
   <meta property="og:type"         content="website" />
   <meta property="og:site_name"    content="AIreGPT" />
-  <meta property="fb:app_id"       content="YOUR_FB_APP_ID" />
 
   <!-- ── Twitter / X ── -->
   <meta name="twitter:card"        content="summary_large_image" />
@@ -972,52 +971,39 @@ async function flow(){
 setTimeout(flow,800);
 
 /* ── DYNAMIC BANNER API ── */
-document.addEventListener("DOMContentLoaded", async function(){
-  /* En producción (Netlify) usa el proxy; en local cae al endpoint directo */
-  const isNetlify = location.hostname.endsWith('.netlify.app') || location.hostname === 'airegpt.ai';
-  const apiEndpoint = isNetlify
-    ? "/api/air-quality"
-    : "https://y4zwdmw7vf.execute-api.us-east-1.amazonaws.com/prod/api/air-quality/current?type=reference";
+/* El IAS se calcula en netlify/functions/air-quality.js; aquí solo se dibuja. */
+document.addEventListener('DOMContentLoaded',function(){
   const banner=document.getElementById('dynamic-aqi-banner');
   const scroller=document.getElementById('banner-scroller');
-  function getFormatedDateTime(){const now=new Date();return now.toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Mexico_City'}).replace(',','')+' hrs';}
-  function calcularIAS_NOM(pm10,o3){
-    let cO3=0,cPM=0;
-    if(o3<=51)cO3=1;else if(o3<=70)cO3=2;else if(o3<=95)cO3=3;else if(o3<=135)cO3=4;else cO3=5;
-    if(pm10<=50)cPM=1;else if(pm10<=75)cPM=2;else if(pm10<=155)cPM=3;else if(pm10<=235)cPM=4;else cPM=5;
-    const p=Math.max(cO3,cPM);
-    if(p===1)return{val:45,text:"BUENA",bg:"#00E400",icon:"🍃"};
-    if(p===2)return{val:85,text:"ACEPTABLE",bg:"#FFFF00",icon:"🟡"};
-    if(p===3)return{val:125,text:"MALA",bg:"#FF7E00",icon:"⚠️"};
-    if(p===4)return{val:175,text:"MUY MALA",bg:"#FF0000",icon:"🚨"};
-    return{val:250,text:"EXTREMADAMENTE MALA",bg:"#8F3F97",icon:"☣️"};
-  }
-  function inyectarScroll(msg){
-    const ts=getFormatedDateTime();
-    const st="color:#FFF;font-weight:800;letter-spacing:1px;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;";
-    const sp="color:#FFF;opacity:.9;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;";
-    let html='';
-    for(let i=0;i<6;i++)html+=`<span class="banner-text" style="${st}">[${ts}] ➔ ${msg}</span><span class="banner-dots" style="${sp}">●●●</span>`;
-    scroller.style.animation='none';scroller.innerHTML=html;scroller.offsetHeight;scroller.style.animation=null;
-  }
-  try{
-    const r=await fetch(apiEndpoint);if(!r.ok)throw new Error(`HTTP ${r.status} desde ${apiEndpoint}`);
-    const data=await r.json();if(!data.stations||!data.stations.length)return;
-    const ws=data.stations[0];
-    if(ws.contingency){
-      banner.style.backgroundColor='#FF0000';
-      let res='RESTRICCIÓN VEHICULAR ACTIVA.';
-      try{res=ws.contingency.recommendations.categories[0].items[0];}catch(e){}
-      inyectarScroll(`🚨 CONTINGENCIA FASE I ACTIVADA ➔ ${res} ➔ MULTA: $3,267 MXN`);return;
+  let actual='';
+  function pinta(msg,color){
+    if(msg===actual)return;actual=msg;
+    const sombra='text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;';
+    banner.style.backgroundColor=color;
+    scroller.style.animation='none';scroller.textContent='';
+    for(let i=0;i<6;i++){
+      const t=document.createElement('span'),d=document.createElement('span');
+      t.className='banner-text';t.style.cssText='color:#FFF;font-weight:800;letter-spacing:1px;'+sombra;t.textContent=msg;
+      d.className='banner-dots';d.style.cssText='color:#FFF;opacity:.9;'+sombra;d.textContent='●●●';
+      if(i){t.setAttribute('aria-hidden','true');}d.setAttribute('aria-hidden','true');
+      scroller.append(t,d);
     }
-    let pm10=0,o3=0;
-    try{pm10=ws.pollutants.pm10.avg_12h.value;}catch(e){}
-    try{o3=ws.pollutants.o3.avg_1h.value;}catch(e){}
-    const ias=calcularIAS_NOM(pm10,o3);
-    banner.style.backgroundColor=ias.bg;
-    banner.style.backgroundColor=ias.bg;
-    inyectarScroll(`CALIDAD DEL AIRE EN RED OFICIAL: ${ws.station_name.toUpperCase()} ➔ ${ias.icon} ${ias.text} (IAS: ${ias.val}) ●●● LLUVIA CDMX: N/A`);
-  }catch(e){console.error('API AireGPT:',e);}
+    scroller.offsetHeight;scroller.style.animation='';
+  }
+  async function actualiza(){
+    try{
+      const r=await fetch('/api/air-quality');if(!r.ok)throw new Error('HTTP '+r.status);
+      const d=await r.json();
+      if(d.contingencia){pinta(`🚨 NIVELES DE CONTINGENCIA ${d.contingencia.fase} EN ${d.contingencia.estacion} ➔ CONFIRMA CON LA CAMe SI YA ESTÁ DECLARADA`,'#FF0000');return;}
+      if(!d.categoria)throw new Error('sin IAS');
+      const hora=new Date(d.hora*1000).toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/Mexico_City'}).replace(',','');
+      pinta(`[${hora} HRS] ➔ IAS MÁS ALTO EN LA RED OFICIAL: ${d.ias??'MÁS DE 200'} · ${d.categoria} ➔ ${d.estacion}, POR ${d.contaminante}`,d.color);
+    }catch(e){
+      console.error('API AireGPT:',e);
+      if(!actual)pinta('CONSULTA LA CALIDAD DEL AIRE DE TU ZONA EN MAP.AIREGPT.AI','#111');
+    }
+  }
+  actualiza();setInterval(actualiza,300000);
 });
 </script>
 </body>
