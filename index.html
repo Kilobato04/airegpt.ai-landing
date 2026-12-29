@@ -104,13 +104,12 @@
     .banner-text { font-family:'Roboto Mono',monospace; font-size:16px; font-weight:700; color:#ddd; letter-spacing:1px; text-transform:uppercase; padding:0 30px; }
     .banner-text.hl { color:var(--cyan-neon); font-weight:800; }
     .banner-text.alert { color:#ff00ff; font-weight:800; }
-    .banner-dots { color:#333; font-size:14px; margin:0 12px; animation:dotsBlink 1.5s ease-in-out infinite; }
+    .banner-dots { color:#333; font-size:14px; margin:0 12px; }
     @keyframes scrollBanner { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
-    @keyframes dotsBlink { 0%,100%{opacity:.2} 50%{opacity:1} }
 
     /* ── LAYOUT ── */
     main { position:relative; z-index:10; display:flex; flex-direction:column; align-items:center; width:100%; }
-    .hero-section { min-height:100vh; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:calc(60px + env(safe-area-inset-top,0px)) 16px 48px; }
+    .hero-section { width:100%; display:flex; flex-direction:column; align-items:center; padding:calc(66px + env(safe-area-inset-top,0px)) 16px 48px; }
     .content-section { width:100%; max-width:448px; padding:32px 16px; display:flex; flex-direction:column; gap:32px; }
 
     .badges { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:20px; }
@@ -118,31 +117,35 @@
     .viral-badge.purple { background:rgba(111,66,193,.12); border-color:rgba(111,66,193,.35); color:#b88cff; }
     .viral-badge.yellow { background:rgba(255,230,0,.08); border-color:rgba(255,230,0,.3); color:var(--yellow-neon); }
 
+    .hero-texto { width:100%; display:flex; flex-direction:column; align-items:center; }
+    .hero-cta { width:100%; max-width:448px; margin-bottom:22px; text-align:center; }
+    .hero-cta p { color:#9ca3af; font-size:.75rem; margin-top:10px; }
     .hero-heading { text-align:center; margin-bottom:20px; max-width:480px; }
     .hero-heading h1 { font-size:clamp(2rem,8vw,3rem); font-weight:900; letter-spacing:-.02em; line-height:1.1; margin-bottom:16px; text-shadow:0 0 15px rgba(111,66,193,.5); }
     .hero-heading p { color:#9ca3af; font-size:clamp(.9rem,3vw,1.1rem); }
     .cyan { color:var(--cyan-neon); text-shadow:0 0 14px rgba(0,242,254,.8); }
     .yellow { color:var(--yellow-neon); text-shadow:0 0 10px rgba(255,230,0,.6); }
 
-    .proof-ticker { width:100%; max-width:448px; background:rgba(0,242,254,.04); border:1px solid rgba(0,242,254,.1); border-radius:10px; padding:8px 12px; display:flex; align-items:center; gap:8px; overflow:hidden; margin-bottom:20px; }
+    .proof-ticker { width:100%; max-width:448px; height:34px; background:rgba(0,242,254,.04); border:1px solid rgba(0,242,254,.1); border-radius:10px; padding:8px 12px; display:flex; align-items:center; gap:8px; overflow:hidden; margin-bottom:20px; }
     .proof-dot { width:7px; height:7px; background:var(--cyan-neon); border-radius:50%; flex-shrink:0; animation:pulseDot 1.5s infinite; }
     @keyframes pulseDot { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.5);opacity:.5} }
     .proof-text { font-size:10.5px; color:#aaa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .proof-text strong { color:var(--cyan-neon); }
 
     .counters[hidden], .proof-ticker[hidden] { display:none; }
-    .counters { display:flex; gap:32px; justify-content:center; margin-bottom:32px; }
-    .counter-item { display:flex; flex-direction:column; align-items:center; }
-    .counter-num { font-family:'Roboto Mono',monospace; font-size:26px; font-weight:900; color:var(--cyan-neon); text-shadow:0 0 10px rgba(0,242,254,.6); animation:counterFlicker 4s ease-in-out infinite; }
-    @keyframes counterFlicker { 0%,100%{opacity:1} 48%{opacity:1} 50%{opacity:.6} 52%{opacity:1} }
+    .espera { visibility:hidden; }
+    .counters { width:100%; max-width:448px; min-height:88px; display:flex; gap:16px; margin-bottom:32px; }
+    .counter-item { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; }
+    .counter-num { font-family:'Roboto Mono',monospace; font-size:26px; font-weight:900; color:var(--cyan-neon); text-shadow:0 0 10px rgba(0,242,254,.6); }
     .counter-lbl { font-size:9px; max-width:170px; text-align:center; color:#9ca3af; letter-spacing:.08em; text-transform:uppercase; margin-top:4px; }
     .counter-sub { font-size:11px; color:#9ca3af; text-align:center; margin-top:3px; }
     .counter-divider { width:1px; background:#222; margin:4px 0; }
 
     /* ── PHONE ── */
-    .smartphone { width:100%; max-width:300px; height:560px; background:linear-gradient(160deg,#1c1c1e,#2c2c2e); border:3px solid var(--cyan-neon); border-radius:35px; position:relative; z-index:10; margin:0 auto; animation:phoneGlow 2s ease-in-out infinite,phoneSwing 5s ease-in-out infinite,neonFlicker 4.5s ease-in-out infinite; }
-    @keyframes neonFlicker { 0%{opacity:1;filter:brightness(1)} 2%{opacity:.7;filter:brightness(.6)} 4%{opacity:1;filter:brightness(1.1)} 15%{opacity:.85;filter:brightness(.8)} 16%{opacity:1;filter:brightness(1.2)} 45%{opacity:1;filter:brightness(1)} 50%{opacity:.4;filter:brightness(.3)} 51%{opacity:1;filter:brightness(1.3)} 52%{opacity:.5;filter:brightness(.4)} 53%{opacity:1;filter:brightness(1.2)} 80%{opacity:.9;filter:brightness(.9)} 85%{opacity:1;filter:brightness(1.4)} 95%{opacity:.8;filter:brightness(.7)} 96%{opacity:1;filter:brightness(1.1)} 100%{opacity:1;filter:brightness(1)} }
-    @keyframes phoneGlow { 0%,100%{box-shadow:0 0 0 1px #3a3a3c,0 30px 80px rgba(0,0,0,.8),0 0 6px 2px var(--cyan-neon),0 0 18px 5px rgba(0,242,254,.6),0 0 45px 10px rgba(0,242,254,.35),0 0 90px 20px rgba(0,242,254,.15);} 50%{box-shadow:0 0 0 1px #3a3a3c,0 30px 80px rgba(0,0,0,.8),0 0 10px 3px var(--cyan-neon),0 0 28px 8px rgba(0,242,254,.8),0 0 60px 15px rgba(0,242,254,.5),0 0 110px 28px rgba(0,242,254,.25);} }
+    .smartphone { width:100%; max-width:300px; height:560px; background:linear-gradient(160deg,#1c1c1e,#2c2c2e); border:3px solid var(--cyan-neon); border-radius:35px; position:relative; z-index:10; margin:0 auto; box-shadow:0 0 0 1px #3a3a3c,0 30px 80px rgba(0,0,0,.8),0 0 6px 2px var(--cyan-neon),0 0 18px 5px rgba(0,242,254,.6),0 0 45px 10px rgba(0,242,254,.35),0 0 90px 20px rgba(0,242,254,.15); animation:phoneSwing 5s ease-in-out infinite; }
+    /* El resplandor late cambiando solo la opacidad de esta capa: animar box-shadow o filter obliga a repintar en cada cuadro. */
+    .smartphone::before { content:''; position:absolute; inset:-3px; border-radius:35px; box-shadow:0 0 0 1px #3a3a3c,0 30px 80px rgba(0,0,0,.8),0 0 10px 3px var(--cyan-neon),0 0 28px 8px rgba(0,242,254,.8),0 0 60px 15px rgba(0,242,254,.5),0 0 110px 28px rgba(0,242,254,.25); animation:brillo 2s ease-in-out infinite; pointer-events:none; }
+    @keyframes brillo { 0%,100%{opacity:0} 50%{opacity:1} }
     @keyframes phoneSwing { 0%,100%{transform:perspective(1000px) rotateY(-5deg) rotateX(2deg) translateY(0)} 25%{transform:perspective(1000px) rotateY(-8deg) rotateX(2deg) translateY(-10px)} 75%{transform:perspective(1000px) rotateY(-2deg) rotateX(2deg) translateY(10px)} }
     @keyframes alertShake { 0%,100%{transform:perspective(1000px) rotateY(-5deg) rotateX(2deg) translateX(0)} 15%{transform:perspective(1000px) rotateY(-5deg) rotateX(2deg) translateX(-6px)} 30%{transform:perspective(1000px) rotateY(-5deg) rotateX(2deg) translateX(6px)} 45%{transform:perspective(1000px) rotateY(-5deg) rotateX(2deg) translateX(-4px)} 60%{transform:perspective(1000px) rotateY(-5deg) rotateX(2deg) translateX(4px)} }
     .phone-shake { animation:alertShake .55s ease !important; }
@@ -313,11 +316,33 @@
     .footer-text { font-size:.75rem; color:#4b5563; line-height:1.6; }
     .footer-text a { color:var(--cyan-neon); text-decoration:none; font-weight:600; }
 
-    .sticky-cta { position:fixed; bottom:0; left:0; width:100%; padding:16px; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:50; background:linear-gradient(to top,rgba(10,10,12,1) 60%,rgba(10,10,12,0)); }
-    .btn-telegram { width:100%; max-width:448px; padding:16px; border-radius:999px; color:#fff; font-weight:800; font-size:.9rem; display:flex; justify-content:center; align-items:center; gap:8px; text-decoration:none; background:linear-gradient(135deg,#2AABEE,#1a7bbf); border:2px solid var(--cyan-neon); animation:ctaPulse 2.5s infinite; box-shadow:0 4px 20px rgba(0,0,0,.5); }
-    @keyframes ctaPulse { 0%,100%{transform:scale(1);box-shadow:0 0 15px rgba(0,242,254,.4)} 50%{transform:scale(1.02);box-shadow:0 0 25px rgba(0,242,254,.7)} }
+    .sticky-cta { position:fixed; bottom:0; left:0; width:100%; padding:16px; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:50; background:linear-gradient(to top,rgba(10,10,12,1) 60%,rgba(10,10,12,0)); visibility:hidden; opacity:0; transform:translateY(20px); transition:opacity .25s,transform .25s,visibility .25s; }
+    .sticky-cta.ver { visibility:visible; opacity:1; transform:none; }
+    .btn-telegram { width:100%; max-width:448px; padding:16px; border-radius:999px; color:#fff; font-weight:800; font-size:.9rem; display:flex; justify-content:center; align-items:center; gap:8px; text-decoration:none; background:linear-gradient(135deg,#2AABEE,#1a7bbf); border:2px solid var(--cyan-neon); animation:ctaPulse 2.5s infinite; box-shadow:0 0 18px rgba(0,242,254,.5); }
+    @keyframes ctaPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
     .smability-link { color:#4b5563; font-size:.625rem; font-weight:600; letter-spacing:.08em; text-decoration:none; transition:color .2s; }
     .smability-link:hover { color:var(--cyan-neon); }
+
+    /* Con la primera pantalla fuera de la vista, sus animaciones se detienen. */
+    .fuera .smartphone, .fuera .smartphone *, .fuera .smartphone::before, .fuera .smog, .fuera .hero-cta a, .fuera .proof-dot { animation-play-state:paused; }
+
+    @media (min-width:960px) {
+      .hero-section { min-height:100vh; flex-direction:row; justify-content:center; gap:96px; padding:85px 32px 48px; }
+      .hero-texto { width:520px; align-items:flex-start; }
+      .badges { justify-content:flex-start; }
+      .hero-heading { text-align:left; max-width:none; }
+      .hero-heading h1 { font-size:3.4rem; }
+      .hero-section .smartphone { width:300px; margin:0; flex-shrink:0; }
+      .counters { margin-bottom:0; }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      *, *::before, *::after { animation:none !important; transition:none !important; }
+      .msg { opacity:1; transform:none; }
+      .multa-pop { transform:translate(-50%,-50%); }
+      .banner-content { right:0; overflow-x:auto; }
+      #rainCanvas, .smog-wrap { display:none; }
+    }
   </style>
 </head>
 <body>
@@ -334,24 +359,31 @@
 
 <main>
   <section class="hero-section">
+    <div class="hero-texto">
     <div class="badges">
-      <span class="viral-badge"><svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3" fill="#00f2fe"/></svg>Alertas de Aire y Lluvia en Tiempo Real</span>
-      <span class="viral-badge purple"><svg width="8" height="8" viewBox="0 0 8 8"><rect x=".5" y=".5" width="7" height="7" rx="1.5" fill="#b88cff"/></svg>Hoy No Circula en tiempo real</span>
       <span class="viral-badge yellow"><svg width="8" height="8" viewBox="0 0 8 8"><polygon points="4,.5 5,3 7.5,3 5.5,4.8 6.2,7.5 4,6 1.8,7.5 2.5,4.8 .5,3 3,3" fill="#FFE600"/></svg>#1 Agente Ambiental CDMX</span>
     </div>
     <div class="hero-heading">
       <h1><span class="cyan">AIreGPT</span><br>TU COPILOTO PARA<br>NAVEGAR LA <span class="yellow">CDMX</span></h1>
       <p>Alertas de Hoy No Circula, Contingencias, Calidad del Aire y Lluvia directo en tu Telegram.</p>
     </div>
-    <!-- Datos en vivo de /api/air-quality. Se muestran al llegar; lo que falte queda oculto. -->
-    <div class="proof-ticker" id="avisoVivo" hidden>
+    <div class="hero-cta" id="heroCta">
+      <a href="https://t.me/airegptcdmx_bot" target="_blank" class="btn-telegram" onclick="fbq('track', 'Lead');">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.19 13.98 4.23 13.07c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.836.944z"/></svg>
+        PROBAR 5 DÍAS GRATIS EN TELEGRAM
+      </a>
+      <p>Sin tarjeta. Después, $49 al mes.</p>
+    </div>
+    <!-- Datos en vivo de /api/air-quality. Su espacio queda reservado para que nada salte al llegar; lo que falte se oculta. -->
+    <div class="proof-ticker espera" id="avisoVivo">
       <div class="proof-dot"></div>
       <p class="proof-text" id="proofTicker"></p>
     </div>
-    <div class="counters" id="contadores" hidden>
+    <div class="counters espera" id="contadores">
       <div class="counter-item"><span class="counter-num" id="enLineaNum"></span><span class="counter-lbl" id="enLineaLbl"></span><span class="counter-sub" id="enLineaSub"></span></div>
       <div class="counter-divider"></div>
       <div class="counter-item"><span class="counter-num" id="iasNum"></span><span class="counter-lbl" id="iasLbl"></span><span class="counter-sub" id="iasSub"></span></div>
+    </div>
     </div>
 
     <!-- PHONE -->
@@ -503,7 +535,7 @@
   </footer>
 </main>
 
-<div class="sticky-cta">
+<div class="sticky-cta" id="stickyCta">
   <a href="https://t.me/airegptcdmx_bot" target="_blank" class="btn-telegram" onclick="fbq('track', 'Lead');">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.19 13.98 4.23 13.07c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.836.944z"/></svg>
     PROBAR 5 DÍAS GRATIS EN TELEGRAM
@@ -518,7 +550,23 @@
    Gotas en color púrpura para contraste sobre fondo oscuro
 ══════════════════════════════════════════ */
 window._rainPhase = 'clear'; // shared flag for splash engine
+
+/* ── QUÉ SE ANIMA ──
+   Lluvia, humo, rayos y chat solo corren con la primera pantalla a la vista, y no corren si se pidió reducir movimiento. */
+const SIN_MOVIMIENTO = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let heroFuera = false, alVolver = [];
+new IntersectionObserver(([e])=>{
+  heroFuera = !e.isIntersecting;
+  document.body.classList.toggle('fuera', heroFuera);
+  if(!heroFuera){ alVolver.forEach(f=>f()); alVolver = []; }
+}).observe(document.querySelector('.hero-section'));
+/* El botón fijo aparece cuando el del inicio ya pasó, para no tapar el teléfono. */
+new IntersectionObserver(([e])=>{
+  document.getElementById('stickyCta').classList.toggle('ver', !e.isIntersecting && e.boundingClientRect.top < 0);
+}).observe(document.getElementById('heroCta'));
+
 (function initRain(){
+  if(SIN_MOVIMIENTO) return;
   const canvas = document.getElementById('rainCanvas');
   const ctx = canvas.getContext('2d');
   let W, H, drops = [];
@@ -559,20 +607,26 @@ window._rainPhase = 'clear'; // shared flag for splash engine
     };
   }
 
+  let previo = 0;
   function frame(now){
-    requestAnimationFrame(frame);
-    ctx.clearRect(0,0,W,H);
-    const phase = currentPhase(now);
-
+    const phase = heroFuera ? CYCLE[0] : currentPhase(now);
     window._rainPhase = phase.name;
-    if(phase.name === 'clear'){ drops = []; return; }
+    if(phase.name === 'clear'){
+      ctx.clearRect(0,0,W,H); drops = [];
+      setTimeout(()=>requestAnimationFrame(frame), 300); return;
+    }
+    requestAnimationFrame(frame);
+    if(now - previo < 30) return; // 30 cuadros por segundo bastan para la lluvia
+    const k = Math.min((now - previo)/16.7, 3); previo = now;
+    ctx.clearRect(0,0,W,H);
 
-    while(drops.length < phase.count) drops.push(newDrop(phase));
-    while(drops.length > phase.count) drops.shift();
+    const total = W < 700 ? Math.round(phase.count*.45) : phase.count;
+    while(drops.length < total) drops.push(newDrop(phase));
+    while(drops.length > total) drops.shift();
 
     for(let i=0; i<drops.length; i++){
       const d = drops[i];
-      d.x += d.vx; d.y += d.vy;
+      d.x += d.vx*k; d.y += d.vy*k;
       if(d.y > H+40 || d.x > W+60 || d.x < -60){
         drops[i] = newDrop(phase);
         drops[i].y = rand(-20, 0);
@@ -693,7 +747,7 @@ window._rainPhase = 'clear'; // shared flag for splash engine
     const t = (now - startTime) % TOTAL;
     const heavyStart = CYCLE[0].dur + CYCLE[1].dur;
     const heavyEnd   = heavyStart + CYCLE[2].dur;
-    if(t >= heavyStart && t < heavyEnd){ flashLightning(); }
+    if(!heroFuera && t >= heavyStart && t < heavyEnd){ flashLightning(); }
     const delay = 6000 + Math.random()*7000;
     setTimeout(scheduleLightning, delay);
   }
@@ -702,6 +756,7 @@ window._rainPhase = 'clear'; // shared flag for splash engine
 
 /* ── SPLASH ENGINE ── */
 (function initSplash(){
+  if(SIN_MOVIMIENTO) return;
   const splashCanvas = document.createElement('canvas');
   splashCanvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;';
   document.body.appendChild(splashCanvas);
@@ -711,11 +766,9 @@ window._rainPhase = 'clear'; // shared flag for splash engine
   function resizeSplash(){
     SW=splashCanvas.width=window.innerWidth;
     SH=splashCanvas.height=window.innerHeight;
-    const phone=document.getElementById('phone');
-    if(phone){ const r=phone.getBoundingClientRect(); splashRect={x:r.left,y:r.top,w:r.width,h:r.height}; }
   }
+  function mideTelefono(){ const r=document.getElementById('phone').getBoundingClientRect(); splashRect={x:r.left,y:r.top,w:r.width,h:r.height}; }
   window.addEventListener('resize',()=>{ setTimeout(resizeSplash,100); }); resizeSplash();
-  setInterval(resizeSplash,2000);
 
   function spawnSplash(x,y){
     const count=4+Math.floor(Math.random()*4);
@@ -729,16 +782,16 @@ window._rainPhase = 'clear'; // shared flag for splash engine
   let lastSplashTime=0;
 
   function splashFrame(now){
-    requestAnimationFrame(splashFrame);
+    const phase=window._rainPhase;
     sctx.clearRect(0,0,SW,SH);
-    const phase=window._rainPhase||'clear';
-    if(!splashRect||phase==='clear'){ splashParticles=[]; return; }
+    if(phase==='clear'){ splashParticles=[]; setTimeout(()=>requestAnimationFrame(splashFrame),300); return; }
+    requestAnimationFrame(splashFrame);
 
     const interval = phase==='heavy' ? 120 : 240;
     const topDrops = phase==='heavy' ? 3 : 1;
 
     if(now-lastSplashTime>interval){
-      lastSplashTime=now;
+      lastSplashTime=now; mideTelefono();
       // top edge — gotas cayendo sobre la parte superior del teléfono
       for(let i=0;i<topDrops;i++){
         const sx=splashRect.x+8+Math.random()*(splashRect.w-16);
@@ -781,7 +834,7 @@ window._rainPhase = 'clear'; // shared flag for splash engine
 
 /* ── SMOG ── */
 const sw=document.getElementById('smogWrap');
-for(let i=0;i<15;i++){
+for(let i=0;i<(SIN_MOVIMIENTO?0:6);i++){
   const d=document.createElement('div');d.className='smog';
   const s=100+Math.random()*250;
   d.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${15+Math.random()*20}s;animation-delay:${Math.random()*10}s`;
@@ -808,7 +861,8 @@ const pushNotif=document.getElementById('pushNotif');
 let badgeCount=0,tOff=0;
 
 function relTime(){const n=new Date();n.setMinutes(n.getMinutes()+ ++tOff);return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
-function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+/* Fuera de la vista el chat espera, en vez de seguir sin que nadie lo vea. */
+function wait(ms){return new Promise(r=>setTimeout(()=>heroFuera?alVolver.push(r):r(),ms));}
 function scroll(){chatArea.scrollTop=chatArea.scrollHeight;}
 function shakePhone(){phone.classList.add('phone-shake');setTimeout(()=>phone.classList.remove('phone-shake'),600);}
 function incBadge(){badgeCount++;badge.style.display='flex';badge.textContent=badgeCount;}
@@ -991,9 +1045,11 @@ document.addEventListener('DOMContentLoaded',function(){
     const pon=(id,t)=>{document.getElementById(id).textContent=t;};
     avisos=(d.avisos||[]).map(a=>[a.estacion,`: IAS ${iasTxt(a.ias)}, ${a.categoria} · ${horaMX(d.hora)}`]);
     if(d.lluvia)avisos.unshift([`Llueve en ${d.lluvia.estacion}`,`: ${d.lluvia.mm} mm acumulados hoy`]);
-    document.getElementById('avisoVivo').hidden=!avisos.length;
+    /* Mientras falte el índice y queden reintentos, el espacio sigue reservado. */
+    const muestra=(id,si)=>{const x=document.getElementById(id);x.classList.toggle('espera',!si);x.hidden=!si&&faltas>2;};
+    muestra('avisoVivo',avisos.length>0);
     if(avisos.length)escribeAviso();
-    const e=d.enLinea;document.getElementById('contadores').hidden=!(e&&e.oficial&&d.categoria);
+    const e=d.enLinea;muestra('contadores',!!(e&&e.oficial&&d.categoria));
     if(!e||!d.categoria)return;
     pon('enLineaNum',e.oficial+(e.smability||0));
     pon('enLineaLbl',e.smability?'estaciones en línea':'estaciones oficiales en línea');
@@ -1004,13 +1060,13 @@ document.addEventListener('DOMContentLoaded',function(){
     pon('iasLbl',`IAS · ${d.categoria} en ${d.estacion}`);
     pon('iasSub',`${d.contaminante==='ozono'?'Ozono':d.contaminante}: ${d.valor} ${d.unidad} · ${horaMX(d.hora)}`);
   }
-  let faltas=0;
+  let faltas=0,hubo=false;
   async function actualiza(){
     let completo=false;
     try{
       const r=await fetch('/api/air-quality');if(!r.ok)throw new Error('HTTP '+r.status);
       const d=await r.json();
-      completo=!!d.categoria;pintaDatos(d);
+      completo=!!d.categoria;hubo=hubo||completo;pintaDatos(d);
       const partes=[];let color='#111';
       if(d.contingencia){partes.push(`🚨 NIVELES DE CONTINGENCIA ${d.contingencia.fase} EN ${d.contingencia.estacion} ➔ CONFIRMA CON LA CAMe SI YA ESTÁ DECLARADA`);color='#FF0000';}
       else if(d.categoria){partes.push(`[${horaMX(d.hora,true)} HRS] ➔ IAS MÁS ALTO EN LA RED OFICIAL: ${iasTxt(d.ias)} · ${d.categoria} ➔ ${d.estacion}, POR ${d.contaminante}`);color=d.color;}
@@ -1019,6 +1075,7 @@ document.addEventListener('DOMContentLoaded',function(){
       pinta(partes.join(' ●●● '),color);
     }catch(e){
       console.error('API AireGPT:',e);
+      if(!hubo)pintaDatos({}); // con datos previos, se quedan los últimos
       if(!actual)pinta('CONSULTA LA CALIDAD DEL AIRE DE TU ZONA EN MAP.AIREGPT.AI','#111');
     }
     /* Si faltó el índice, reintenta pronto tres veces; después, cada 5 minutos. */
