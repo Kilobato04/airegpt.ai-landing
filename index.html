@@ -20,7 +20,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>AIreGPT - Tu Copiloto para la CDMX</title>
-  <meta name="description" content="Alertas de Hoy No Circula, Contingencias, Calidad del Aire y Lluvia directo en tu Telegram. Evita multas de $3,267 MXN. Prueba 5 Días Gratis.">
+  <meta name="description" content="Alertas de Hoy No Circula, Contingencias, Calidad del Aire y Lluvia directo en tu Telegram. Evita multas de hasta $3,519 MXN. Prueba 5 Días Gratis.">
 
   <!-- ── Favicons ── -->
   <link rel="icon" type="image/svg+xml"            href="/assets/icons/favicon.svg">
@@ -31,7 +31,7 @@
 
   <!-- ── Open Graph (WhatsApp / iMessage / Slack / Telegram) ── -->
   <meta property="og:title"        content="AIreGPT — Aire, Lluvia y Hoy No Circula en tu Telegram" />
-  <meta property="og:description"  content="Alertas de Hoy No Circula, Contingencias, Calidad del Aire y Lluvia directo en tu Telegram. Evita multas de $3,267 MXN. Prueba 5 Días Gratis." />
+  <meta property="og:description"  content="Alertas de Hoy No Circula, Contingencias, Calidad del Aire y Lluvia directo en tu Telegram. Evita multas de hasta $3,519 MXN. Prueba 5 Días Gratis." />
   <meta property="og:image"        content="https://airegpt.ai/assets/images/og-thumbnail.png" />
   <meta property="og:image:width"  content="1200" />
   <meta property="og:image:height" content="630" />
@@ -39,7 +39,6 @@
   <meta property="og:url"          content="https://airegpt.ai" />
   <meta property="og:type"         content="website" />
   <meta property="og:site_name"    content="AIreGPT" />
-  <meta property="fb:app_id"       content="YOUR_FB_APP_ID" />
 
   <!-- ── Twitter / X ── -->
   <meta name="twitter:card"        content="summary_large_image" />
@@ -54,7 +53,7 @@
     "@type": "SoftwareApplication",
     "name": "AIreGPT",
     "url": "https://airegpt.ai",
-    "description": "Alertas de Hoy No Circula, Contingencias, Calidad del Aire y Lluvia directo en tu Telegram. Evita multas de $3,267 MXN.",
+    "description": "Alertas de Hoy No Circula, Contingencias, Calidad del Aire y Lluvia directo en tu Telegram. Evita multas de hasta $3,519 MXN.",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Android, iOS, Web",
     "offers": {
@@ -64,12 +63,6 @@
       "priceValidUntil": "2027-12-31",
       "availability": "https://schema.org/InStock",
       "description": "Prueba 5 días gratis, sin tarjeta de crédito"
-    },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "reviewCount": "128",
-      "bestRating": "5"
     },
     "author": {
       "@type": "Organization",
@@ -137,12 +130,13 @@
     .proof-text { font-size:10.5px; color:#aaa; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .proof-text strong { color:var(--cyan-neon); }
 
+    .counters[hidden], .proof-ticker[hidden] { display:none; }
     .counters { display:flex; gap:32px; justify-content:center; margin-bottom:32px; }
     .counter-item { display:flex; flex-direction:column; align-items:center; }
     .counter-num { font-family:'Roboto Mono',monospace; font-size:26px; font-weight:900; color:var(--cyan-neon); text-shadow:0 0 10px rgba(0,242,254,.6); animation:counterFlicker 4s ease-in-out infinite; }
     .counter-num.magenta { color:#ff00ff; text-shadow:0 0 10px rgba(255,0,255,.6); }
     @keyframes counterFlicker { 0%,100%{opacity:1} 48%{opacity:1} 50%{opacity:.6} 52%{opacity:1} }
-    .counter-lbl { font-size:9px; color:#4b5563; letter-spacing:.08em; text-transform:uppercase; margin-top:4px; }
+    .counter-lbl { font-size:9px; max-width:170px; text-align:center; color:#9ca3af; letter-spacing:.08em; text-transform:uppercase; margin-top:4px; }
     .counter-divider { width:1px; background:#222; margin:4px 0; }
 
     /* ── PHONE ── */
@@ -349,14 +343,15 @@
       <h1><span class="cyan">AIreGPT</span><br>TU COPILOTO PARA<br>NAVEGAR LA <span class="yellow">CDMX</span></h1>
       <p>Alertas de Hoy No Circula, Contingencias, Calidad del Aire y Lluvia directo en tu Telegram.</p>
     </div>
-    <div class="proof-ticker">
+    <!-- Datos en vivo de /api/air-quality. Se muestran al llegar; lo que falte queda oculto. -->
+    <div class="proof-ticker" id="avisoVivo" hidden>
       <div class="proof-dot"></div>
-      <p class="proof-text" id="proofTicker"><strong>Juanita R.</strong> acaba de evitar una multa de $3,267 · hace 4 min</p>
+      <p class="proof-text" id="proofTicker"></p>
     </div>
-    <div class="counters">
-      <div class="counter-item"><span class="counter-num" id="userCounter">1,247</span><span class="counter-lbl">usuarios activos</span></div>
+    <div class="counters" id="contadores" hidden>
+      <div class="counter-item"><span class="counter-num" id="enLineaNum"></span><span class="counter-lbl" id="enLineaLbl"></span></div>
       <div class="counter-divider"></div>
-      <div class="counter-item"><span class="counter-num magenta" id="multasCounter">$4,767</span><span class="counter-lbl">multas evitadas hoy</span></div>
+      <div class="counter-item"><span class="counter-num magenta" id="mandaNum"></span><span class="counter-lbl" id="mandaLbl"></span></div>
     </div>
 
     <!-- PHONE -->
@@ -393,7 +388,7 @@
 
     <div class="cost-card">
       <h2>EL COSTO DE LA DESINFORMACIÓN</h2>
-      <div class="cost-row"><span class="cost-label"><svg width="13" height="13" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="5.5" stroke="#ff4444" stroke-width="1.4" fill="none"/><line x1="4" y1="4" x2="9" y2="9" stroke="#ff4444" stroke-width="1.4"/><line x1="9" y1="4" x2="4" y2="9" stroke="#ff4444" stroke-width="1.4"/></svg>Multa HNC:</span><span class="cost-val">$3,267</span></div>
+      <div class="cost-row"><span class="cost-label"><svg width="13" height="13" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="5.5" stroke="#ff4444" stroke-width="1.4" fill="none"/><line x1="4" y1="4" x2="9" y2="9" stroke="#ff4444" stroke-width="1.4"/><line x1="9" y1="4" x2="4" y2="9" stroke="#ff4444" stroke-width="1.4"/></svg>Multa HNC 2026:</span><span class="cost-val">Hasta $3,519</span></div>
       <div class="cost-row"><span class="cost-label"><svg width="13" height="13" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="5.5" stroke="#ff4444" stroke-width="1.4" fill="none"/><line x1="4" y1="4" x2="9" y2="9" stroke="#ff4444" stroke-width="1.4"/><line x1="9" y1="4" x2="4" y2="9" stroke="#ff4444" stroke-width="1.4"/></svg>Corralón:</span><span class="cost-val">$1,500</span></div>
       <div class="cost-row"><span class="cost-label"><svg width="13" height="13" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="5.5" stroke="#ff4444" stroke-width="1.4" fill="none"/><line x1="4" y1="4" x2="9" y2="9" stroke="#ff4444" stroke-width="1.4"/><line x1="9" y1="4" x2="4" y2="9" stroke="#ff4444" stroke-width="1.4"/></svg>Inundación sin aviso:</span><span class="cost-val">$1,800+</span></div>
       <div class="cost-separator">
@@ -793,16 +788,15 @@ for(let i=0;i<15;i++){
   sw.appendChild(d);
 }
 
-/* ── PROOF TICKER ── */
-let baseCount=1247;
-setInterval(()=>{baseCount=Math.max(1200,baseCount+(Math.floor(Math.random()*3)-1));const e=document.getElementById('userCounter');if(e)e.textContent=baseCount.toLocaleString('es-MX');},3500);
-let baseMultas=4767;
-setInterval(()=>{baseMultas=Math.max(4500,baseMultas+(Math.floor(Math.random()*5)-1));const e=document.getElementById('multasCounter');if(e)e.textContent='$'+baseMultas.toLocaleString('es-MX');},4200);
-const proofs=['<strong>Juanita R.</strong> acaba de evitar una multa de $3,267 · hace 4 min','<strong>Miguel R.</strong> activó alerta de lluvia en Iztapalapa · hace 7 min','<strong>Fernanda G.</strong> recibió alerta de contingencia Fase I · hace 11 min','<strong>Roberto S.</strong> se unió con prueba gratis · hace 14 min','<strong>Ana L.</strong> evitó el corralón esta mañana · hace 19 min','<strong>Carlos M.</strong> recibió aviso de lluvia torrencial antes de salir · hace 22 min'];
-let proofIdx=0;
+/* ── AVISOS DEL AIRE ── */
+let avisos=[],avisoIdx=0;
 const proofEl=document.getElementById('proofTicker');
-if(proofEl)proofEl.style.transition='opacity .3s';
-setInterval(()=>{proofIdx=(proofIdx+1)%proofs.length;if(proofEl){proofEl.style.opacity='0';setTimeout(()=>{proofEl.innerHTML=proofs[proofIdx];proofEl.style.opacity='1';},300);}},4000);
+proofEl.style.transition='opacity .3s';
+function escribeAviso(){
+  const a=avisos[avisoIdx%avisos.length],b=document.createElement('strong');
+  b.textContent=a[0];proofEl.replaceChildren(b,a[1]);
+}
+setInterval(()=>{if(avisos.length<2)return;avisoIdx=(avisoIdx+1)%avisos.length;proofEl.style.opacity='0';setTimeout(()=>{escribeAviso();proofEl.style.opacity='1';},300);},4000);
 
 /* ── PHONE ENGINE ── */
 const phone=document.getElementById('phone');
@@ -821,12 +815,12 @@ function incBadge(){badgeCount++;badge.style.display='flex';badge.textContent=ba
 function showPush(){pushNotif.classList.remove('hide');pushNotif.classList.add('show');shakePhone();setTimeout(()=>{pushNotif.classList.remove('show');pushNotif.classList.add('hide');},3200);}
 
 function slotMulta(el){
-  const vals=['$9,999','$7,500','$5,200','$4,100','$3,267'];
+  const vals=['$9,999','$7,500','$5,200','$4,100','$3,519'];
   let i=0;const iv=setInterval(()=>{el.querySelector('.multa-number').textContent=vals[i++];if(i>=vals.length)clearInterval(iv);},110);
 }
 function showMultaPop(){
   const pop=document.createElement('div');pop.className='multa-pop';
-  pop.innerHTML='<div class="multa-label">⚠️ MULTA EVITADA HOY</div><div class="multa-number">$9,999</div><div class="multa-sub">MXN · CONTINGENCIA FASE I</div>';
+  pop.innerHTML='<div class="multa-label">⚠️ MULTA EVITADA HOY</div><div class="multa-number">$9,999</div><div class="multa-sub">MXN MÁXIMO · CONTINGENCIA FASE I</div>';
   chatArea.appendChild(pop);slotMulta(pop);
   setTimeout(()=>{pop.style.transition='opacity .4s';pop.style.opacity='0';setTimeout(()=>pop.remove(),400);},2600);
 }
@@ -886,7 +880,7 @@ function contingenciaCard(){
         <div class="cont-row"><span class="cont-lbl">IAS MERCED</span><span class="cont-val big">198</span></div>
         <div class="cont-row"><span class="cont-lbl">NIVEL</span><span class="cont-val" style="color:#ff4444">🔴 MUY MALO</span></div>
         <div class="cont-div"></div>
-        <div class="cont-block hnc"><strong>🚗 DOBLE HOY NO CIRCULA</strong>Hologramas 1 y 2 · Placas 5 y 6<br>❌ No circulan hasta las 22:00 hrs<br>Multa si circula: <strong>$3,267 MXN</strong></div>
+        <div class="cont-block hnc"><strong>🚗 DOBLE HOY NO CIRCULA</strong>Hologramas 1 y 2 · Placas 5 y 6<br>❌ No circulan hasta las 22:00 hrs<br>Multa si circula: <strong>hasta $3,519 MXN</strong></div>
         <div class="cont-div"></div>
         <div class="cont-block health"><strong>🫁 Recomendaciones de salud</strong>· Evita actividad física al aire libre<br>· Usa cubrebocas N95 si debes salir<br>· Cierra ventanas, usa filtro HEPA<br>· Asmáticos: ten inhalador a la mano</div>
       </div>
@@ -940,7 +934,7 @@ function noCirculaCard(){
       <div class="cont-body">
         <div class="cont-block hnc"><strong>📋 Motivo de restricción</strong>Contingencia Fase I activa. Con holograma 1 quedas en <strong>Doble HNC</strong>.</div>
         <div class="cont-div"></div>
-        <div class="cont-row"><span class="cont-lbl">MULTA</span><span class="cont-val big">$3,267</span></div>
+        <div class="cont-row"><span class="cont-lbl">MULTA</span><span class="cont-val big">Hasta $3,519</span></div>
         <div class="cont-row"><span class="cont-lbl">VIGENCIA</span><span class="cont-val">Hoy · hasta 22:00</span></div>
         <div class="cont-div"></div>
         <div class="cont-block health"><strong>🚌 Alternativas recomendadas</strong>· Metro Línea 1 (menos PM2.5 interior)<br>· Metrobús Eje Central<br>· Ecobici si el aire mejora al mediodía</div>
@@ -972,52 +966,57 @@ async function flow(){
 setTimeout(flow,800);
 
 /* ── DYNAMIC BANNER API ── */
-document.addEventListener("DOMContentLoaded", async function(){
-  /* En producción (Netlify) usa el proxy; en local cae al endpoint directo */
-  const isNetlify = location.hostname.endsWith('.netlify.app') || location.hostname === 'airegpt.ai';
-  const apiEndpoint = isNetlify
-    ? "/api/air-quality"
-    : "https://y4zwdmw7vf.execute-api.us-east-1.amazonaws.com/prod/api/air-quality/current?type=reference";
+/* Los datos se arman en netlify/functions/air-quality.js; aquí solo se dibujan. */
+document.addEventListener('DOMContentLoaded',function(){
   const banner=document.getElementById('dynamic-aqi-banner');
   const scroller=document.getElementById('banner-scroller');
-  function getFormatedDateTime(){const now=new Date();return now.toLocaleString('es-MX',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Mexico_City'}).replace(',','')+' hrs';}
-  function calcularIAS_NOM(pm10,o3){
-    let cO3=0,cPM=0;
-    if(o3<=51)cO3=1;else if(o3<=70)cO3=2;else if(o3<=95)cO3=3;else if(o3<=135)cO3=4;else cO3=5;
-    if(pm10<=50)cPM=1;else if(pm10<=75)cPM=2;else if(pm10<=155)cPM=3;else if(pm10<=235)cPM=4;else cPM=5;
-    const p=Math.max(cO3,cPM);
-    if(p===1)return{val:45,text:"BUENA",bg:"#00E400",icon:"🍃"};
-    if(p===2)return{val:85,text:"ACEPTABLE",bg:"#FFFF00",icon:"🟡"};
-    if(p===3)return{val:125,text:"MALA",bg:"#FF7E00",icon:"⚠️"};
-    if(p===4)return{val:175,text:"MUY MALA",bg:"#FF0000",icon:"🚨"};
-    return{val:250,text:"EXTREMADAMENTE MALA",bg:"#8F3F97",icon:"☣️"};
-  }
-  function inyectarScroll(msg){
-    const ts=getFormatedDateTime();
-    const st="color:#FFF;font-weight:800;letter-spacing:1px;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;";
-    const sp="color:#FFF;opacity:.9;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;";
-    let html='';
-    for(let i=0;i<6;i++)html+=`<span class="banner-text" style="${st}">[${ts}] ➔ ${msg}</span><span class="banner-dots" style="${sp}">●●●</span>`;
-    scroller.style.animation='none';scroller.innerHTML=html;scroller.offsetHeight;scroller.style.animation=null;
-  }
-  try{
-    const r=await fetch(apiEndpoint);if(!r.ok)throw new Error(`HTTP ${r.status} desde ${apiEndpoint}`);
-    const data=await r.json();if(!data.stations||!data.stations.length)return;
-    const ws=data.stations[0];
-    if(ws.contingency){
-      banner.style.backgroundColor='#FF0000';
-      let res='RESTRICCIÓN VEHICULAR ACTIVA.';
-      try{res=ws.contingency.recommendations.categories[0].items[0];}catch(e){}
-      inyectarScroll(`🚨 CONTINGENCIA FASE I ACTIVADA ➔ ${res} ➔ MULTA: $3,267 MXN`);return;
+  let actual='';
+  function pinta(msg,color){
+    if(msg===actual)return;actual=msg;
+    const sombra='text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;';
+    banner.style.backgroundColor=color;
+    scroller.style.animation='none';scroller.textContent='';
+    for(let i=0;i<6;i++){
+      const t=document.createElement('span'),d=document.createElement('span');
+      t.className='banner-text';t.style.cssText='color:#FFF;font-weight:800;letter-spacing:1px;'+sombra;t.textContent=msg;
+      d.className='banner-dots';d.style.cssText='color:#FFF;opacity:.9;'+sombra;d.textContent='●●●';
+      if(i){t.setAttribute('aria-hidden','true');}d.setAttribute('aria-hidden','true');
+      scroller.append(t,d);
     }
-    let pm10=0,o3=0;
-    try{pm10=ws.pollutants.pm10.avg_12h.value;}catch(e){}
-    try{o3=ws.pollutants.o3.avg_1h.value;}catch(e){}
-    const ias=calcularIAS_NOM(pm10,o3);
-    banner.style.backgroundColor=ias.bg;
-    banner.style.backgroundColor=ias.bg;
-    inyectarScroll(`CALIDAD DEL AIRE EN RED OFICIAL: ${ws.station_name.toUpperCase()} ➔ ${ias.icon} ${ias.text} (IAS: ${ias.val}) ●●● LLUVIA CDMX: N/A`);
-  }catch(e){console.error('API AireGPT:',e);}
+    scroller.offsetHeight;scroller.style.animation='';
+  }
+  const horaMX=(t,fecha)=>new Date(t*1000).toLocaleString('es-MX',{...(fecha&&{day:'2-digit',month:'2-digit'}),hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/Mexico_City'}).replace(',','');
+  const iasTxt=n=>n??'más de 200';
+  function pintaDatos(d){
+    const pon=(id,t)=>{document.getElementById(id).textContent=t;};
+    avisos=(d.avisos||[]).map(a=>[a.estacion,`: IAS ${iasTxt(a.ias)}, ${a.categoria} · ${horaMX(d.hora)}`]);
+    if(d.lluvia)avisos.unshift([`Llueve en ${d.lluvia.estacion}`,`: ${d.lluvia.mm} mm acumulados hoy`]);
+    document.getElementById('avisoVivo').hidden=!avisos.length;
+    if(avisos.length)escribeAviso();
+    const e=d.enLinea;document.getElementById('contadores').hidden=!(e&&e.oficial&&d.categoria);
+    if(!e||!d.categoria)return;
+    pon('enLineaNum',e.oficial+(e.smability||0));
+    pon('enLineaLbl',e.smability?'estaciones en línea':'estaciones oficiales en línea');
+    pon('mandaNum',d.contaminante==='ozono'?'Ozono':d.contaminante);
+    pon('mandaLbl',`manda ahora · ${d.categoria} en ${d.estacion}`);
+  }
+  async function actualiza(){
+    try{
+      const r=await fetch('/api/air-quality');if(!r.ok)throw new Error('HTTP '+r.status);
+      const d=await r.json();
+      pintaDatos(d);
+      const partes=[];let color='#111';
+      if(d.contingencia){partes.push(`🚨 NIVELES DE CONTINGENCIA ${d.contingencia.fase} EN ${d.contingencia.estacion} ➔ CONFIRMA CON LA CAMe SI YA ESTÁ DECLARADA`);color='#FF0000';}
+      else if(d.categoria){partes.push(`[${horaMX(d.hora,true)} HRS] ➔ IAS MÁS ALTO EN LA RED OFICIAL: ${iasTxt(d.ias)} · ${d.categoria} ➔ ${d.estacion}, POR ${d.contaminante}`);color=d.color;}
+      if(d.lluvia)partes.push(`LLUEVE EN LA CDMX ➔ ${d.lluvia.estacion}: ${d.lluvia.mm} MM ACUMULADOS HOY`);
+      if(!partes.length)throw new Error('sin datos');
+      pinta(partes.join(' ●●● '),color);
+    }catch(e){
+      console.error('API AireGPT:',e);
+      if(!actual)pinta('CONSULTA LA CALIDAD DEL AIRE DE TU ZONA EN MAP.AIREGPT.AI','#111');
+    }
+  }
+  actualiza();setInterval(actualiza,300000);
 });
 </script>
 </body>
