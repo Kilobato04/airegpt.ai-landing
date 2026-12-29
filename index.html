@@ -318,10 +318,48 @@
 
     .sticky-cta { position:fixed; bottom:0; left:0; width:100%; padding:16px; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:50; background:linear-gradient(to top,rgba(10,10,12,1) 60%,rgba(10,10,12,0)); visibility:hidden; opacity:0; transform:translateY(20px); transition:opacity .25s,transform .25s,visibility .25s; }
     .sticky-cta.ver { visibility:visible; opacity:1; transform:none; }
+    /* Con una consulta abierta a la vista, el botón fijo se quita: la respuesta trae el suyo. */
+    body.consultando .sticky-cta { visibility:hidden; opacity:0; }
     .btn-telegram { width:100%; max-width:448px; padding:16px; border-radius:999px; color:#fff; font-weight:800; font-size:.9rem; display:flex; justify-content:center; align-items:center; gap:8px; text-decoration:none; background:linear-gradient(135deg,#2AABEE,#1a7bbf); border:2px solid var(--cyan-neon); animation:ctaPulse 2.5s infinite; box-shadow:0 0 18px rgba(0,242,254,.5); }
     @keyframes ctaPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.02)} }
     .smability-link { color:#4b5563; font-size:.625rem; font-weight:600; letter-spacing:.08em; text-decoration:none; transition:color .2s; }
     .smability-link:hover { color:var(--cyan-neon); }
+
+    /* ── CONSULTAS: cerradas al abrir la página ── */
+    .consultas { display:flex; flex-direction:column; gap:12px; }
+    .consulta { background:#0d0d12; border:1px solid #2b3140; border-radius:16px; }
+    .consulta[open] { border-color:rgba(0,242,254,.45); }
+    .consulta summary { display:flex; align-items:center; gap:12px; padding:16px; min-height:56px; cursor:pointer; list-style:none; color:#fff; font-weight:700; font-size:.95rem; border-radius:16px; }
+    .consulta summary::-webkit-details-marker { display:none; }
+    .consulta summary svg { flex-shrink:0; }
+    .consulta summary .flecha { margin-left:auto; transition:transform .2s; }
+    .consulta[open] summary .flecha { transform:rotate(180deg); }
+    .consulta-cuerpo { padding:4px 16px 18px; color:#c4c9d4; font-size:.85rem; line-height:1.5; }
+    .resultado:not(:empty) + .consulta-nota { margin-top:14px; }
+    .consulta-cuerpo > .consulta-nota { margin-top:10px; }
+    .consulta-cuerpo p + p { margin-top:10px; }
+    .consulta-nota { color:#9ca3af; font-size:.75rem; }
+    .consulta-cuerpo a:not(.btn-telegram) { color:var(--cyan-neon); font-weight:700; }
+    .btn-ubica, .consulta-zona { width:100%; min-height:48px; border-radius:12px; font:inherit; font-size:1rem; color:#fff; }
+    .btn-ubica { display:flex; align-items:center; justify-content:center; gap:8px; background:#14303f; border:1px solid #2AABEE; font-weight:700; cursor:pointer; margin-bottom:10px; }
+    .consulta-zona { background:#0a0a0f; border:1px solid #3a4152; padding:0 12px; }
+    .resultado { margin-top:16px; }
+    .resultado .caja { background:#14141a; border:1px solid #2b3140; border-radius:14px; padding:16px; margin-bottom:12px; }
+    .resultado .btn-telegram { margin-top:16px; animation:none; }
+    .aire-num { font-family:'Roboto Mono',monospace; font-weight:700; font-size:3.2rem; line-height:1; }
+    .aire-cat, .auto-det { color:#fff; font-weight:700; font-size:1rem; }
+    .escala { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:14px 0 10px; }
+    .escala i { height:7px; border-radius:4px; position:relative; }
+    .escala b { position:absolute; top:-5px; width:4px; height:17px; border-radius:2px; background:#fff; transform:translateX(-50%); }
+    .auto-res { font-weight:900; font-size:1.6rem; line-height:1.2; margin-bottom:4px; }
+    .opciones { border:0; margin-top:14px; display:grid; gap:8px; grid-template-columns:repeat(5,1fr); }
+    .opciones.cuatro { grid-template-columns:repeat(4,1fr); }
+    .opciones legend { color:#e5e7eb; font-weight:600; margin-bottom:8px; }
+    .opciones label { position:relative; }
+    .opciones input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+    .opciones span { display:flex; align-items:center; justify-content:center; min-height:46px; border:1px solid #3a4152; border-radius:12px; color:#fff; font-weight:700; font-size:1rem; }
+    .opciones input:checked + span { background:var(--cyan-neon); border-color:var(--cyan-neon); color:#001014; }
+    .consulta summary:focus-visible, .btn-ubica:focus-visible, .consulta-zona:focus-visible, .opciones input:focus-visible + span { outline:3px solid #fff; outline-offset:2px; }
 
     /* Con la primera pantalla fuera de la vista, sus animaciones se detienen. */
     .fuera .smartphone, .fuera .smartphone *, .fuera .smartphone::before, .fuera .smog, .fuera .hero-cta a, .fuera .proof-dot { animation-play-state:paused; }
@@ -417,6 +455,27 @@
   </section>
 
   <div class="content-section">
+
+    <div class="consultas">
+      <details class="consulta" name="consulta" id="consultaAire">
+        <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>¿Cómo está el aire en tu zona?<svg class="flecha" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,4.5 7,9.5 12,4.5"/></svg></summary>
+        <div class="consulta-cuerpo">
+          <button type="button" class="btn-ubica" id="btnUbica">Usar mi ubicación</button>
+          <select class="consulta-zona" id="zona" aria-label="Elige tu alcaldía o municipio"><option value="">O elige tu alcaldía o municipio</option></select>
+          <div class="resultado" id="resAire" aria-live="polite"></div>
+          <p class="consulta-nota">Tu ubicación solo se usa en tu teléfono para encontrar la estación más cercana. No se guarda.</p>
+        </div>
+      </details>
+      <details class="consulta" name="consulta" id="consultaAuto">
+        <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFE600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-4l2-5h12l2 5v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>¿Circulo hoy?<svg class="flecha" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,4.5 7,9.5 12,4.5"/></svg></summary>
+        <div class="consulta-cuerpo">
+          <p>Solo el último número de tu placa, nunca la placa completa.</p>
+          <fieldset class="opciones"><legend>Tu placa termina en</legend><label><input type="radio" name="placa" value="1"><span>1</span></label><label><input type="radio" name="placa" value="2"><span>2</span></label><label><input type="radio" name="placa" value="3"><span>3</span></label><label><input type="radio" name="placa" value="4"><span>4</span></label><label><input type="radio" name="placa" value="5"><span>5</span></label><label><input type="radio" name="placa" value="6"><span>6</span></label><label><input type="radio" name="placa" value="7"><span>7</span></label><label><input type="radio" name="placa" value="8"><span>8</span></label><label><input type="radio" name="placa" value="9"><span>9</span></label><label><input type="radio" name="placa" value="0"><span>0</span></label></fieldset>
+          <fieldset class="opciones cuatro"><legend>Tu holograma</legend><label><input type="radio" name="holograma" value="00"><span>00</span></label><label><input type="radio" name="holograma" value="0"><span>0</span></label><label><input type="radio" name="holograma" value="1"><span>1</span></label><label><input type="radio" name="holograma" value="2"><span>2</span></label></fieldset>
+          <div class="resultado" id="resAuto" aria-live="polite"></div>
+        </div>
+      </details>
+    </div>
 
     <div class="cost-card">
       <h2>EL COSTO DE LA DESINFORMACIÓN</h2>
@@ -564,6 +623,12 @@ new IntersectionObserver(([e])=>{
 new IntersectionObserver(([e])=>{
   document.getElementById('stickyCta').classList.toggle('ver', !e.isIntersecting && e.boundingClientRect.top < 0);
 }).observe(document.getElementById('heroCta'));
+{
+  const c=document.querySelector('.consultas');let alaVista=false;
+  const ajusta=()=>document.body.classList.toggle('consultando', alaVista && !!c.querySelector('[open]'));
+  new IntersectionObserver(([e])=>{ alaVista = e.isIntersecting; ajusta(); }).observe(c);
+  c.addEventListener('toggle', ajusta, true);
+}
 
 (function initRain(){
   if(SIN_MOVIMIENTO) return;
@@ -1019,6 +1084,91 @@ async function flow(){
 }
 setTimeout(flow,800);
 
+/* ── CONSULTAS: aire por zona y Hoy No Circula ── */
+let datosAire=null, pintaAire=()=>{}, pintaAuto=()=>{};
+/* Hoy No Circula por calendario, sin contingencia. fecha: 'AAAA-MM-DD'. Devuelve 'no', 'si' o 'confirma'.
+   Aplica también en días festivos. En el quinto sábado el holograma 1 depende del aviso de la CAMe. */
+const DIA_PLACA=[5,4,4,3,3,1,1,2,2,5]; // día de descanso (1 = lunes) según el último número
+function hoyNoCircula(placa,holograma,fecha){
+  const f=new Date(fecha+'T12:00:00Z'), dia=f.getUTCDay(), sabado=Math.ceil(f.getUTCDate()/7);
+  if(dia===0||holograma==='0'||holograma==='00')return 'si';
+  if(dia<6)return DIA_PLACA[placa]===dia?'no':'si';
+  if(holograma==='2')return 'no';
+  if(sabado===5)return 'confirma';
+  return sabado%2===placa%2?'no':'si';
+}
+(function(){
+  const nodo=(tag,clase,txt)=>{const x=document.createElement(tag);if(clase)x.className=clase;if(txt!=null)x.textContent=txt;return x;};
+  const boton=t=>{const a=nodo('a','btn-telegram',t);a.href='https://t.me/airegptcdmx_bot';a.target='_blank';a.onclick=()=>fbq('track','Lead');return a;};
+
+  /* Centro aproximado de las 16 alcaldías y de los 18 municipios del Hoy No Circula. */
+  const ZONAS={
+    'Ciudad de México':[['Álvaro Obregón',19.36,-99.22],['Azcapotzalco',19.484,-99.184],['Benito Juárez',19.381,-99.161],['Coyoacán',19.333,-99.156],['Cuajimalpa',19.357,-99.299],['Cuauhtémoc',19.431,-99.149],['Gustavo A. Madero',19.505,-99.116],['Iztacalco',19.396,-99.097],['Iztapalapa',19.349,-99.057],['La Magdalena Contreras',19.304,-99.241],['Miguel Hidalgo',19.428,-99.205],['Milpa Alta',19.193,-99.023],['Tláhuac',19.271,-99.005],['Tlalpan',19.288,-99.167],['Venustiano Carranza',19.431,-99.099],['Xochimilco',19.257,-99.103]],
+    'Estado de México':[['Atizapán de Zaragoza',19.562,-99.251],['Chalco',19.263,-98.897],['Chicoloapan',19.414,-98.901],['Chimalhuacán',19.421,-98.954],['Coacalco',19.631,-99.095],['Cuautitlán',19.672,-99.179],['Cuautitlán Izcalli',19.645,-99.211],['Ecatepec',19.59,-99.045],['Huixquilucan',19.361,-99.351],['Ixtapaluca',19.317,-98.884],['La Paz',19.36,-98.98],['Naucalpan',19.478,-99.238],['Nezahualcóyotl',19.4,-99.015],['Nicolás Romero',19.622,-99.313],['Tecámac',19.713,-98.969],['Tlalnepantla',19.54,-99.195],['Tultitlán',19.645,-99.169],['Valle de Chalco',19.29,-98.939]]};
+  const zona=document.getElementById('zona'),resAire=document.getElementById('resAire'),btn=document.getElementById('btnUbica');
+  for(const g in ZONAS){const o=nodo('optgroup');o.label=g;ZONAS[g].forEach(([n,lat,lon])=>{const x=nodo('option','',n);x.value=lat+','+lon;o.append(x);});zona.append(o);}
+  const km=(a,b)=>{const r=Math.PI/180;return 111.2*Math.hypot(a.lat-b.lat,(a.lon-b.lon)*Math.cos(a.lat*r));};
+  const CONSEJO={
+    'Buena':'Buen momento para hacer actividades al aire libre.',
+    'Aceptable':'Puedes salir a hacer ejercicio. Si tienes asma o alguna enfermedad del corazón, baja la intensidad.',
+    'Mala':'Baja la intensidad del ejercicio al aire libre. Niños, personas mayores y quienes tienen asma o problemas del corazón, mejor eviten el ejercicio intenso afuera.',
+    'Muy mala':'Evita el ejercicio al aire libre. Si tienes asma o problemas del corazón, quédate en interiores.',
+    'Extremadamente mala':'Quédate en interiores con las ventanas cerradas y no hagas ejercicio afuera.'};
+  const COLORES=[['Buena','#00E400'],['Aceptable','#FFFF00'],['Mala','#FF7E00'],['Muy mala','#FF0000'],['Extremadamente mala','#8F3F97']];
+  let punto=null; // { lat, lon, nombre }
+  pintaAire=()=>{
+    if(!punto)return;
+    const d=datosAire,lista=d&&d.estaciones||[];
+    if(!d){resAire.replaceChildren(nodo('p','','Cargando…'));return;}
+    const e=lista.map(x=>({...x,km:km(punto,x)})).sort((a,b)=>a.km-b.km)[0];
+    if(!e||e.km>40){
+      const p=nodo('p','',e?'Tu ubicación queda fuera del Valle de México. Elige una alcaldía o municipio de la lista.':'Por ahora no pudimos leer las estaciones. Puedes ver tu zona en ');
+      if(!e){const a=nodo('a','','map.airegpt.ai');a.href='https://map.airegpt.ai';a.target='_blank';p.append(a,'.');}
+      resAire.replaceChildren(p);return;
+    }
+    const caja=nodo('div','caja'),n=nodo('div','aire-num',e.ias??'>200'),i=COLORES.findIndex(c=>c[0]===e.categoria);
+    n.style.color=e.color==='#8F3F97'?'#D07BDA':e.color;
+    const esc=nodo('div','escala');esc.setAttribute('aria-hidden','true');
+    COLORES.forEach(([,c],k)=>{const t=nodo('i');t.style.background=c;if(k===i){const m=nodo('b');m.style.left=(e.ias==null?50:Math.min(100,Math.max(0,(e.ias-k*50)*2)))+'%';t.append(m);}esc.append(t);});
+    const hora=new Date(d.hora*1000).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/Mexico_City'});
+    caja.append(n,nodo('div','aire-cat',e.categoria),esc,nodo('p','consulta-nota',`IAS · ${e.contaminante==='ozono'?'Ozono':e.contaminante}: ${e.valor} ${e.unidad} · ${hora}`));
+    const dist=e.km<1?'a menos de 1 km':`a ${Math.round(e.km)} km`;
+    resAire.replaceChildren(caja,nodo('p','',CONSEJO[e.categoria]),
+      nodo('p','consulta-nota',`Estación más cercana ${punto.nombre?'al centro de '+punto.nombre:'a ti'}: ${e.estacion}, ${dist}.${e.km>8?' Está lejos: tómalo como referencia.':''}`),boton('AVÍSAME CUANDO CAMBIE'));
+  };
+  zona.onchange=()=>{
+    if(!zona.value){punto=null;resAire.replaceChildren();return;}
+    const [lat,lon]=zona.value.split(',').map(Number);punto={lat,lon,nombre:zona.selectedOptions[0].textContent};pintaAire();
+  };
+  btn.onclick=()=>{
+    const falla=()=>{btn.disabled=false;btn.textContent='Usar mi ubicación';punto=null;resAire.replaceChildren(nodo('p','','No pudimos leer tu ubicación. Elige tu alcaldía o municipio de la lista.'));};
+    if(!navigator.geolocation)return falla();
+    btn.disabled=true;btn.textContent='Buscando…';
+    navigator.geolocation.getCurrentPosition(p=>{btn.disabled=false;btn.textContent='Usar mi ubicación';zona.value='';punto={lat:p.coords.latitude,lon:p.coords.longitude};pintaAire();},falla,{timeout:10000,maximumAge:600000});
+  };
+
+  const resAuto=document.getElementById('resAuto'),caja=document.getElementById('consultaAuto');
+  pintaAuto=()=>{
+    const v=n=>caja.querySelector(`input[name=${n}]:checked`)?.value,placa=v('placa'),h=v('holograma');
+    if(!placa||!h)return;
+    const fecha=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'}),ahora=Date.now();
+    const hora=+new Date(ahora).toLocaleString('en-US',{hour:'2-digit',hourCycle:'h23',timeZone:'America/Mexico_City'});
+    const hoy=fecha(ahora),man=fecha(ahora+864e5),r=hoyNoCircula(+placa,h,hoy),m=hoyNoCircula(+placa,h,man);
+    const dia=nodo('p','consulta-nota',new Date(hoy+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(/^./,x=>x.toUpperCase())+` · Placa ${placa}, holograma ${h}`);
+    const c=nodo('div','caja'),T={no:['Hoy no circulas','#FF6B6B'],si:['Por calendario, hoy sí circulas','#4ADE80'],confirma:['Confírmalo antes de salir','#FFE600']}[r],t=nodo('div','auto-res',T[0]);
+    t.style.color=T[1];c.append(dia,t);
+    if(r==='no')c.append(nodo('p','auto-det',hora>=22?'La restricción de hoy terminó a las 22:00.':hora<5?'La restricción empieza a las 5:00 y termina a las 22:00.':'De 5:00 a 22:00'),nodo('p','consulta-nota','Multa de hasta $3,519'));
+    if(r==='confirma')c.append(nodo('p','','En el quinto sábado del mes, el holograma 1 depende del aviso de la CAMe.'));
+    c.append(nodo('p','consulta-nota',{no:'Mañana no circulas, de 5:00 a 22:00.',si:'Mañana sí circulas.',confirma:'Mañana es quinto sábado: confírmalo con la CAMe.'}[m]));
+    const al=datosAire?.contingencia,av=nodo('p','',al?`Ojo: los sensores marcan niveles de contingencia en ${al.estacion}. `:'');
+    av.append('Esta respuesta es según el calendario normal. Si hay contingencia ambiental, las reglas cambian: ');
+    const a=nodo('a','','confirma con la CAMe');a.href='https://www.gob.mx/comisionambiental';a.target='_blank';av.append(a,'.');
+    resAuto.replaceChildren(c,av,boton('AVÍSAME ANTES DE SALIR'));
+  };
+  caja.addEventListener('change',()=>pintaAuto());
+  caja.addEventListener('toggle',()=>{if(caja.open)pintaAuto();});
+})();
+
 /* ── DYNAMIC BANNER API ── */
 /* Los datos se arman en netlify/functions/air-quality.js; aquí solo se dibujan. */
 document.addEventListener('DOMContentLoaded',function(){
@@ -1067,6 +1217,8 @@ document.addEventListener('DOMContentLoaded',function(){
       const r=await fetch('/api/air-quality');if(!r.ok)throw new Error('HTTP '+r.status);
       const d=await r.json();
       completo=!!d.categoria;hubo=hubo||completo;pintaDatos(d);
+      if(completo||!datosAire){datosAire=d;pintaAire();}else datosAire.contingencia=d.contingencia;
+      pintaAuto();
       const partes=[];let color='#111';
       if(d.contingencia){partes.push(`🚨 NIVELES DE CONTINGENCIA ${d.contingencia.fase} EN ${d.contingencia.estacion} ➔ CONFIRMA CON LA CAMe SI YA ESTÁ DECLARADA`);color='#FF0000';}
       else if(d.categoria){partes.push(`[${horaMX(d.hora,true)} HRS] ➔ IAS MÁS ALTO EN LA RED OFICIAL: ${iasTxt(d.ias)} · ${d.categoria} ➔ ${d.estacion}, POR ${d.contaminante}`);color=d.color;}
@@ -1075,7 +1227,7 @@ document.addEventListener('DOMContentLoaded',function(){
       pinta(partes.join(' ●●● '),color);
     }catch(e){
       console.error('API AireGPT:',e);
-      if(!hubo)pintaDatos({}); // con datos previos, se quedan los últimos
+      if(!hubo){pintaDatos({});datosAire=datosAire||{};pintaAire();} // con datos previos, se quedan los últimos
       if(!actual)pinta('CONSULTA LA CALIDAD DEL AIRE DE TU ZONA EN MAP.AIREGPT.AI','#111');
     }
     /* Si faltó el índice, reintenta pronto tres veces; después, cada 5 minutos. */
