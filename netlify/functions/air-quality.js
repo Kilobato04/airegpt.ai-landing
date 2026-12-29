@@ -1,5 +1,5 @@
 // GET /api/air-quality: los datos en vivo de la página (banner, contadores y avisos).
-//   hora, estacion, ias, categoria, color, contaminante: el IAS más alto de la red oficial en la última hora completa.
+//   hora, estacion, ias, categoria, color, contaminante, valor, unidad: el IAS más alto de la red oficial en la última hora completa.
 //   avisos: las cinco estaciones con el IAS más alto. enLinea: { oficial, smability }.
 //   lluvia: { estacion, mm }, solo mientras llueve. contingencia: { fase, estacion }, solo si la API la trae.
 // Lo que no se pueda leer no viene, y la página no lo muestra.
@@ -40,7 +40,7 @@ function iasDe(k, v) {
     const a = i ? tope[i - 1] + paso : 0, n0 = i ? i * 50 + 1 : 0, n1 = i * 50 + 50;
     ias = Math.max(n0, Math.min(n1, Math.round(n0 + (n1 - n0) * (c - a) / (tope[i] - a) + 1e-9)));
   }
-  return { k, ias, nivel: i, exceso: c / tope[3] };
+  return { k, ias, nivel: i, exceso: c / tope[3], c: Number(c.toFixed(2)) };
 }
 const orden = r => (r.ias ?? 1000 + r.exceso);
 const peor = lista => lista.filter(Boolean).reduce((a, b) => (!a || orden(b) > orden(a) ? b : a), null);
@@ -52,7 +52,7 @@ function resumen(lista, hora) {
   if (!m) return null;
   const [categoria, color] = CATEGORIAS[m.nivel];
   const avisos = [...lista].sort((a, b) => orden(b) - orden(a)).slice(0, 5).map(x => ({ estacion: x.nombre, ias: x.ias, categoria: CATEGORIAS[x.nivel][0] }));
-  return { hora, estacion: m.nombre, ias: m.ias, categoria, color, contaminante: LIMITES[m.k].nombre, avisos };
+  return { hora, estacion: m.nombre, ias: m.ias, categoria, color, contaminante: LIMITES[m.k].nombre, valor: m.c, unidad: /^pm/.test(m.k) ? 'µg/m³' : m.k === 'co' ? 'ppm' : 'ppb', avisos };
 }
 
 // Epoch en segundos de una hora 'AAAA-MM-DD HH:MM' de la Ciudad de México.

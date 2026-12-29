@@ -134,9 +134,9 @@
     .counters { display:flex; gap:32px; justify-content:center; margin-bottom:32px; }
     .counter-item { display:flex; flex-direction:column; align-items:center; }
     .counter-num { font-family:'Roboto Mono',monospace; font-size:26px; font-weight:900; color:var(--cyan-neon); text-shadow:0 0 10px rgba(0,242,254,.6); animation:counterFlicker 4s ease-in-out infinite; }
-    .counter-num.magenta { color:#ff00ff; text-shadow:0 0 10px rgba(255,0,255,.6); }
     @keyframes counterFlicker { 0%,100%{opacity:1} 48%{opacity:1} 50%{opacity:.6} 52%{opacity:1} }
     .counter-lbl { font-size:9px; max-width:170px; text-align:center; color:#9ca3af; letter-spacing:.08em; text-transform:uppercase; margin-top:4px; }
+    .counter-sub { font-size:11px; color:#9ca3af; text-align:center; margin-top:3px; }
     .counter-divider { width:1px; background:#222; margin:4px 0; }
 
     /* ── PHONE ── */
@@ -349,9 +349,9 @@
       <p class="proof-text" id="proofTicker"></p>
     </div>
     <div class="counters" id="contadores" hidden>
-      <div class="counter-item"><span class="counter-num" id="enLineaNum"></span><span class="counter-lbl" id="enLineaLbl"></span></div>
+      <div class="counter-item"><span class="counter-num" id="enLineaNum"></span><span class="counter-lbl" id="enLineaLbl"></span><span class="counter-sub" id="enLineaSub"></span></div>
       <div class="counter-divider"></div>
-      <div class="counter-item"><span class="counter-num magenta" id="mandaNum"></span><span class="counter-lbl" id="mandaLbl"></span></div>
+      <div class="counter-item"><span class="counter-num" id="iasNum"></span><span class="counter-lbl" id="iasLbl"></span><span class="counter-sub" id="iasSub"></span></div>
     </div>
 
     <!-- PHONE -->
@@ -997,8 +997,12 @@ document.addEventListener('DOMContentLoaded',function(){
     if(!e||!d.categoria)return;
     pon('enLineaNum',e.oficial+(e.smability||0));
     pon('enLineaLbl',e.smability?'estaciones en línea':'estaciones oficiales en línea');
-    pon('mandaNum',d.contaminante==='ozono'?'Ozono':d.contaminante);
-    pon('mandaLbl',`manda ahora · ${d.categoria} en ${d.estacion}`);
+    pon('enLineaSub',e.smability?`${e.oficial} oficiales · ${e.smability} Smability`:'');
+    /* El morado de la norma se lee mal sobre negro: para el número se usa uno más claro. */
+    const n=document.getElementById('iasNum'),c=d.color==='#8F3F97'?'#D07BDA':d.color;
+    n.textContent=d.ias??'>200';n.style.color=c;n.style.textShadow=`0 0 10px ${c}99`;
+    pon('iasLbl',`IAS · ${d.categoria} en ${d.estacion}`);
+    pon('iasSub',`${d.contaminante==='ozono'?'Ozono':d.contaminante}: ${d.valor} ${d.unidad} · ${horaMX(d.hora)}`);
   }
   let faltas=0;
   async function actualiza(){
