@@ -1,6 +1,7 @@
 // GET /api/air-quality: los datos en vivo de la página (banner, contadores y avisos).
 //   hora, estacion, ias, categoria, color, contaminante, valor, unidad: el IAS más alto de la red oficial en la última hora completa.
 //   avisos: las cinco estaciones con el IAS más alto. enLinea: { oficial, smability }.
+//   estaciones: las que miden ozono o partículas, con su ubicación y su IAS, para «¿Cómo está el aire en tu zona?».
 //   lluvia: { estacion, mm }, solo mientras llueve. contingencia: { fase, estacion }, solo si la API la trae.
 // Lo que no se pueda leer no viene, y la página no lo muestra.
 //
@@ -47,13 +48,22 @@ const peor = lista => lista.filter(Boolean).reduce((a, b) => (!a || orden(b) > o
 
 const iasEstacion = s => peor(Object.keys(LIMITES).map(k => iasDe(k, s.pollutants?.[k]?.[LIMITES[k].dato]?.value)));
 
+// Lo que se muestra de una estación: su índice y el contaminante que lo da.
+const ficha = x => ({
+  estacion: x.nombre, ias: x.ias, categoria: CATEGORIAS[x.nivel][0], color: CATEGORIAS[x.nivel][1],
+  contaminante: LIMITES[x.k].nombre, valor: x.c, unidad: /^pm/.test(x.k) ? 'µg/m³' : x.k === 'co' ? 'ppm' : 'ppb',
+});
+
 function resumen(lista, hora) {
   const m = peor(lista);
   if (!m) return null;
-  const [categoria, color] = CATEGORIAS[m.nivel];
   const avisos = [...lista].sort((a, b) => orden(b) - orden(a)).slice(0, 5).map(x => ({ estacion: x.nombre, ias: x.ias, categoria: CATEGORIAS[x.nivel][0] }));
-  return { hora, estacion: m.nombre, ias: m.ias, categoria, color, contaminante: LIMITES[m.k].nombre, valor: m.c, unidad: /^pm/.test(m.k) ? 'µg/m³' : m.k === 'co' ? 'ppm' : 'ppb', avisos };
+  // Una estación sin ozono ni partículas saldría «Buena» sin serlo: no sirve para decir cómo está una zona.
+  const estaciones = lista.filter(x => x.principal && Number.isFinite(x.lat) && Number.isFinite(x.lon)).map(x => ({ ...ficha(x), lat: x.lat, lon: x.lon }));
+  return { hora, ...ficha(m), avisos, estaciones };
 }
+const PRINCIPALES = ['pm25', 'pm10', 'o3'];
+const lugar = s => ({ nombre: s.station_name, lat: parseFloat(s.latitude), lon: parseFloat(s.longitude) });
 
 // Epoch en segundos de una hora 'AAAA-MM-DD HH:MM' de la Ciudad de México.
 const epoca = t => Date.parse(`${t.replace(' ', 'T')}:00-06:00`) / 1000;
@@ -89,14 +99,14 @@ async function aire(url, ahora) {
     // Si la hora anterior no se puede leer, no se muestra un número que podría ser falso.
     try {
       const p = await pedir(`${PREVIA_URL}?h=${hora}`, 9000);
-      const nombre = Object.fromEntries(oficiales.map(s => [s.station_id, s.station_name]));
-      r = resumen(Object.entries(p.estaciones).filter(([id, e]) => e.nivel && e.max && nombre[id]).map(([id, e]) => {
+      const lugares = Object.fromEntries(oficiales.map(s => [s.station_id, lugar(s)]));
+      r = resumen(Object.entries(p.estaciones).filter(([id, e]) => e.nivel && e.max && lugares[id]).map(([id, e]) => {
         const v = e.valores.find(x => x.k === e.max).v; // el CO viene en ppb
-        return { ...iasDe(e.max, e.max === 'co' ? v / 1000 : v), nombre: nombre[id] };
+        return { ...iasDe(e.max, e.max === 'co' ? v / 1000 : v), ...lugares[id], principal: e.valores.some(x => PRINCIPALES.includes(x.k) && x.v != null) };
       }), p.hora);
     } catch (e) { console.error('Hora anterior:', e.message); }
   } else if (hora) {
-    r = resumen(actuales.map(s => { const x = iasEstacion(s); return x && { ...x, nombre: s.station_name }; }).filter(Boolean), hora);
+    r = resumen(actuales.map(s => { const x = iasEstacion(s); return x && { ...x, ...lugar(s), principal: PRINCIPALES.some(k => iasDe(k, s.pollutants?.[k]?.[LIMITES[k].dato]?.value)) }; }).filter(Boolean), hora);
   }
   return { ...r, enLinea: { oficial: actuales.length }, ...(contingencia && { contingencia }) };
 }
