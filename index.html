@@ -325,40 +325,46 @@
     .smability-link { color:#4b5563; font-size:.625rem; font-weight:600; letter-spacing:.08em; text-decoration:none; transition:color .2s; }
     .smability-link:hover { color:var(--cyan-neon); }
 
-    /* ── CONSULTAS: cerradas al abrir la página ── */
+    /* ── CONSULTAS: cerradas al abrir la página ──
+       Mismo estilo que la tarjeta de costos: Roboto Mono, mayúsculas y neón. --neon es el color de cada consulta. */
+    #consultaAire { --neon:var(--cyan-neon); --halo:0,242,254; }
+    #consultaAuto { --neon:var(--yellow-neon); --halo:255,230,0; }
     .consultas { display:flex; flex-direction:column; gap:12px; }
-    .consulta { background:#0d0d12; border:1px solid #2b3140; border-radius:16px; }
-    .consulta[open] { border-color:rgba(0,242,254,.45); }
-    .consulta summary { display:flex; align-items:center; gap:12px; padding:16px; min-height:56px; cursor:pointer; list-style:none; color:#fff; font-weight:700; font-size:.95rem; border-radius:16px; }
+    .consulta { background:#111; border:1px solid rgba(var(--halo),.4); border-radius:16px; box-shadow:0 0 12px rgba(var(--halo),.1); }
+    .consulta[open] { border-color:var(--neon); box-shadow:0 10px 40px rgba(0,0,0,.7),0 0 15px rgba(var(--halo),.25); }
+    .consulta summary { display:flex; align-items:center; gap:12px; padding:16px; min-height:56px; cursor:pointer; list-style:none; color:var(--neon); font-family:'Roboto Mono',monospace; font-weight:700; font-size:.85rem; letter-spacing:.02em; line-height:1.35; text-transform:uppercase; text-shadow:0 0 8px rgba(var(--halo),.5); border-radius:16px; }
     .consulta summary::-webkit-details-marker { display:none; }
     .consulta summary svg { flex-shrink:0; }
     .consulta summary .flecha { margin-left:auto; transition:transform .2s; }
     .consulta[open] summary .flecha { transform:rotate(180deg); }
-    .consulta-cuerpo { padding:4px 16px 18px; color:#c4c9d4; font-size:.85rem; line-height:1.5; }
+    .consulta-cuerpo { padding:4px 16px 18px; color:#d1d5db; font-size:.85rem; line-height:1.5; }
     .resultado:not(:empty) + .consulta-nota { margin-top:14px; }
     .consulta-cuerpo > .consulta-nota { margin-top:10px; }
     .consulta-cuerpo p + p { margin-top:10px; }
     .consulta-nota { color:#9ca3af; font-size:.75rem; }
+    .caja .consulta-nota { font-family:'Roboto Mono',monospace; }
     .consulta-cuerpo a:not(.btn-telegram) { color:var(--cyan-neon); font-weight:700; }
-    .btn-ubica, .consulta-zona { width:100%; min-height:48px; border-radius:12px; font:inherit; font-size:1rem; color:#fff; }
-    .btn-ubica { display:flex; align-items:center; justify-content:center; gap:8px; background:#14303f; border:1px solid #2AABEE; font-weight:700; cursor:pointer; margin-bottom:10px; }
-    .consulta-zona { background:#0a0a0f; border:1px solid #3a4152; padding:0 12px; }
+    .btn-ubica, .consulta-zona { width:100%; min-height:48px; border-radius:12px; font-family:'Roboto Mono',monospace; font-size:1rem; color:#fff; }
+    .btn-ubica { display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(0,242,254,.08); border:1px solid var(--cyan-neon); color:var(--cyan-neon); font-size:.9rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; text-shadow:0 0 8px rgba(0,242,254,.5); cursor:pointer; margin-bottom:10px; }
+    .consulta-zona { background:var(--bg-dark); border:1px solid #374151; padding:0 12px; font-size:16px; letter-spacing:-.03em; }
     .resultado { margin-top:16px; }
-    .resultado .caja { background:#14141a; border:1px solid #2b3140; border-radius:14px; padding:16px; margin-bottom:12px; }
+    .resultado .caja { background:var(--bg-dark); border:1px dashed #374151; border-radius:14px; padding:16px; margin-bottom:12px; }
     .resultado .btn-telegram { margin-top:16px; animation:none; }
     .aire-num { font-family:'Roboto Mono',monospace; font-weight:700; font-size:3.2rem; line-height:1; }
-    .aire-cat, .auto-det { color:#fff; font-weight:700; font-size:1rem; }
+    .aire-cat, .auto-det { color:#fff; font-family:'Roboto Mono',monospace; font-weight:700; font-size:1rem; }
+    .aire-cat { text-transform:uppercase; letter-spacing:.04em; margin-top:4px; }
+    .auto-multa { font-family:'Roboto Mono',monospace; color:#ff00ff; font-weight:700; text-shadow:0 0 5px rgba(255,0,255,.5); }
     .escala { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:14px 0 10px; }
     .escala i { height:7px; border-radius:4px; position:relative; }
     .escala b { position:absolute; top:-5px; width:4px; height:17px; border-radius:2px; background:#fff; transform:translateX(-50%); }
-    .auto-res { font-weight:900; font-size:1.6rem; line-height:1.2; margin-bottom:4px; }
+    .auto-res { font-family:'Roboto Mono',monospace; font-weight:700; font-size:1.45rem; line-height:1.25; text-transform:uppercase; margin:6px 0; }
     .opciones { border:0; margin-top:14px; display:grid; gap:8px; grid-template-columns:repeat(5,1fr); }
     .opciones.cuatro { grid-template-columns:repeat(4,1fr); }
-    .opciones legend { color:#e5e7eb; font-weight:600; margin-bottom:8px; }
+    .opciones legend { color:#9ca3af; font-family:'Roboto Mono',monospace; font-size:.8rem; font-weight:600; letter-spacing:.06em; text-transform:uppercase; margin-bottom:8px; }
     .opciones label { position:relative; }
     .opciones input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-    .opciones span { display:flex; align-items:center; justify-content:center; min-height:46px; border:1px solid #3a4152; border-radius:12px; color:#fff; font-weight:700; font-size:1rem; }
-    .opciones input:checked + span { background:var(--cyan-neon); border-color:var(--cyan-neon); color:#001014; }
+    .opciones span { display:flex; align-items:center; justify-content:center; min-height:46px; background:rgba(255,255,255,.05); border:1px solid #374151; border-radius:12px; color:#fff; font-family:'Roboto Mono',monospace; font-weight:700; font-size:1.1rem; }
+    .opciones input:checked + span { background:var(--neon); border-color:var(--neon); color:#0a0a0c; box-shadow:0 0 12px rgba(var(--halo),.5); }
     .consulta summary:focus-visible, .btn-ubica:focus-visible, .consulta-zona:focus-visible, .opciones input:focus-visible + span { outline:3px solid #fff; outline-offset:2px; }
 
     /* Con la primera pantalla fuera de la vista, sus animaciones se detienen. */
@@ -458,16 +464,16 @@
 
     <div class="consultas">
       <details class="consulta" name="consulta" id="consultaAire">
-        <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>¿Cómo está el aire en tu zona?<svg class="flecha" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,4.5 7,9.5 12,4.5"/></svg></summary>
+        <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#00f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>¿Cómo está el aire en tu zona?<svg class="flecha" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,4.5 7,9.5 12,4.5"/></svg></summary>
         <div class="consulta-cuerpo">
           <button type="button" class="btn-ubica" id="btnUbica">Usar mi ubicación</button>
-          <select class="consulta-zona" id="zona" aria-label="Elige tu alcaldía o municipio"><option value="">O elige tu alcaldía o municipio</option></select>
+          <select class="consulta-zona" id="zona" aria-label="Elige tu alcaldía o municipio"><option value="">Alcaldía o municipio</option></select>
           <div class="resultado" id="resAire" aria-live="polite"></div>
           <p class="consulta-nota">Tu ubicación solo se usa en tu teléfono para encontrar la estación más cercana. No se guarda.</p>
         </div>
       </details>
       <details class="consulta" name="consulta" id="consultaAuto">
-        <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFE600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-4l2-5h12l2 5v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>¿Circulo hoy?<svg class="flecha" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,4.5 7,9.5 12,4.5"/></svg></summary>
+        <summary><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFE600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v-4l2-5h12l2 5v4z"/><path d="M4 12h16"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>¿Circulo hoy?<svg class="flecha" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2,4.5 7,9.5 12,4.5"/></svg></summary>
         <div class="consulta-cuerpo">
           <p>Solo el último número de tu placa, nunca la placa completa.</p>
           <fieldset class="opciones"><legend>Tu placa termina en</legend><label><input type="radio" name="placa" value="1"><span>1</span></label><label><input type="radio" name="placa" value="2"><span>2</span></label><label><input type="radio" name="placa" value="3"><span>3</span></label><label><input type="radio" name="placa" value="4"><span>4</span></label><label><input type="radio" name="placa" value="5"><span>5</span></label><label><input type="radio" name="placa" value="6"><span>6</span></label><label><input type="radio" name="placa" value="7"><span>7</span></label><label><input type="radio" name="placa" value="8"><span>8</span></label><label><input type="radio" name="placa" value="9"><span>9</span></label><label><input type="radio" name="placa" value="0"><span>0</span></label></fieldset>
@@ -1127,7 +1133,7 @@ function hoyNoCircula(placa,holograma,fecha){
       resAire.replaceChildren(p);return;
     }
     const caja=nodo('div','caja'),n=nodo('div','aire-num',e.ias??'>200'),i=COLORES.findIndex(c=>c[0]===e.categoria);
-    n.style.color=e.color==='#8F3F97'?'#D07BDA':e.color;
+    const tono=e.color==='#8F3F97'?'#D07BDA':e.color;n.style.color=tono;n.style.textShadow=`0 0 10px ${tono}99`;
     const esc=nodo('div','escala');esc.setAttribute('aria-hidden','true');
     COLORES.forEach(([,c],k)=>{const t=nodo('i');t.style.background=c;if(k===i){const m=nodo('b');m.style.left=(e.ias==null?50:Math.min(100,Math.max(0,(e.ias-k*50)*2)))+'%';t.append(m);}esc.append(t);});
     const hora=new Date(d.hora*1000).toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/Mexico_City'});
@@ -1155,9 +1161,9 @@ function hoyNoCircula(placa,holograma,fecha){
     const hora=+new Date(ahora).toLocaleString('en-US',{hour:'2-digit',hourCycle:'h23',timeZone:'America/Mexico_City'});
     const hoy=fecha(ahora),man=fecha(ahora+864e5),r=hoyNoCircula(+placa,h,hoy),m=hoyNoCircula(+placa,h,man);
     const dia=nodo('p','consulta-nota',new Date(hoy+'T12:00:00Z').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).replace(/^./,x=>x.toUpperCase())+` · Placa ${placa}, holograma ${h}`);
-    const c=nodo('div','caja'),T={no:['Hoy no circulas','#FF6B6B'],si:['Por calendario, hoy sí circulas','#4ADE80'],confirma:['Confírmalo antes de salir','#FFE600']}[r],t=nodo('div','auto-res',T[0]);
-    t.style.color=T[1];c.append(dia,t);
-    if(r==='no')c.append(nodo('p','auto-det',hora>=22?'La restricción de hoy terminó a las 22:00.':hora<5?'La restricción empieza a las 5:00 y termina a las 22:00.':'De 5:00 a 22:00'),nodo('p','consulta-nota','Multa de hasta $3,519'));
+    const c=nodo('div','caja'),T={no:['Hoy no circulas','#FF00FF'],si:['Por calendario, hoy sí circulas','#00F2FE'],confirma:['Confírmalo antes de salir','#FFE600']}[r],t=nodo('div','auto-res',T[0]);
+    t.style.color=T[1];t.style.textShadow=`0 0 10px ${T[1]}80`;c.append(dia,t);
+    if(r==='no')c.append(nodo('p','auto-det',hora>=22?'La restricción de hoy terminó a las 22:00.':hora<5?'La restricción empieza a las 5:00 y termina a las 22:00.':'De 5:00 a 22:00'),nodo('p','auto-multa','Multa: hasta $3,519'));
     if(r==='confirma')c.append(nodo('p','','En el quinto sábado del mes, el holograma 1 depende del aviso de la CAMe.'));
     c.append(nodo('p','consulta-nota',{no:'Mañana no circulas, de 5:00 a 22:00.',si:'Mañana sí circulas.',confirma:'Mañana es quinto sábado: confírmalo con la CAMe.'}[m]));
     const al=datosAire?.contingencia,av=nodo('p','',al?`Ojo: los sensores marcan niveles de contingencia en ${al.estacion}. `:'');
